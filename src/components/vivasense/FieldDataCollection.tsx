@@ -27,7 +27,7 @@ type Screen = "trials" | "entry" | "review";
 const STORAGE_TRIALS_KEY = "vivasense_trials";
 const STORAGE_DATA_PREFIX = "vivasense_data_";
 
-const REQUIRED_FIELDBOOK_COLUMNS = ["plot_id", "rep", "block", "treatment"];
+const REQUIRED_FIELDBOOK_COLUMNS = ["plot_id", "treatment"];
 
 function storageAvailable(): boolean {
   if (typeof window === "undefined") return false;
@@ -300,7 +300,7 @@ export function FieldDataCollection() {
     const cleanText = csvText.trim();
     if (!cleanText) return [];
 
-    const lines = cleanText.split(/\r?\n/).filter((line) => line.trim().length > 0);
+    const lines = cleanText.split(/\r?\n/).filter((line) => line.trim().length > 0 && !line.trimStart().startsWith("#"));
     if (lines.length < 2) {
       throw new Error("CSV appears empty. Include header and at least one row.");
     }
@@ -308,7 +308,7 @@ export function FieldDataCollection() {
     const header = parseCsvRow(lines[0]).map((h) => h.toLowerCase());
     const missing = REQUIRED_FIELDBOOK_COLUMNS.filter((c) => !header.includes(c));
     if (missing.length > 0) {
-      throw new Error(`Missing required CSV headers: ${missing.join(", ")}. Expected: plot_id, rep, block, treatment.`);
+      throw new Error(`Missing required CSV headers: ${missing.join(", ")}.`);
     }
 
     const col = {
@@ -318,11 +318,19 @@ export function FieldDataCollection() {
       treatment: header.indexOf("treatment"),
     };
 
+    // RCBD exports now use Block alone; restore the internal replication alias.
+    // Do not infer a replicate from an incomplete block in other designs.
+    if (col.rep < 0 && !(newDesignType === "RCBD" && col.block >= 0)) {
+      throw new Error("CSV requires rep, or block for a standard RCBD.");
+    }
+    if (newDesignType !== "CRD" && col.block < 0) {
+      throw new Error("CSV requires a block column for this design.");
+    }
     const output: PlotObservation[] = [];
     for (let i = 1; i < lines.length; i += 1) {
       const row = parseCsvRow(lines[i]);
       const plot_id = Number(row[col.plot_id]);
-      const rep = Number(row[col.rep]);
+      const rep = Number(row[col.rep >= 0 ? col.rep : col.block]);
       const blockRaw = row[col.block];
       const block = blockRaw === "" || blockRaw == null ? null : Number(blockRaw);
       const treatment = String(row[col.treatment] ?? "").trim();
@@ -984,7 +992,7 @@ export function FieldDataCollection() {
                   className="min-h-24 w-full rounded-lg border border-[#BFDCCD] px-3 py-2 text-base"
                   value={newCsvText}
                   onChange={(e) => setNewCsvText(e.target.value)}
-                  placeholder="Or paste CSV with headers: plot_id, rep, block, treatment"
+                  placeholder="Paste CSV: plot_id, treatment, and rep (CRD) or block (RCBD)"
                 />
               </div>
 
