@@ -22,12 +22,14 @@ import { recordAnalysis, recordAnalysisFailure } from "@/services/history/histor
 import { AnalysisHistoryList } from "@/components/vivasense/history/AnalysisHistoryList";
 import { StudyGrid } from "@/components/vivasense/studies/StudyGrid";
 import { FieldLayoutGenerator } from "@/components/vivasense/FieldLayoutGenerator";
+import { GenerationMeanAnalysis } from "@/components/vivasense/gma/GenerationMeanAnalysis";
+import { gmaEnabled } from "@/lib/gma/gmaRelease";
 import { CropProtectionDashboard } from "@/components/vivasense/crop-protection/CropProtectionDashboard";
 import { WorkspaceV3Dashboard } from "@/components/vivasense/workspace/v3/WorkspaceV3Dashboard";
 import type { DatasetContext } from "@/types/geneticsUpload";
 import { readPersistentRcbdAnalysis } from "@/services/persistenceRcbdApi";
 
-type ModuleType = "selection" | "anova" | "genetics" | "crop-protection" | "advanced" | "results" | "field-layout";
+type ModuleType = "selection" | "anova" | "genetics" | "crop-protection" | "advanced" | "results" | "field-layout" | "gma";
 type WorkspaceSection = "overview" | "anova" | "genetics" | "advanced";
 
 interface AnalysisState {
@@ -58,7 +60,9 @@ export default function VivaSenseWorkspace() {
       setCurrentModule("crop-protection");
     } else if (m === "field-layout") {
       setError(null);
-      setCurrentModule("field-layout");
+      setCurrentModule("field-layout");    } else if (m === "gma" && gmaEnabled) {
+      setError(null);
+      setCurrentModule("gma");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search]);
@@ -502,6 +506,30 @@ export default function VivaSenseWorkspace() {
                 datasetContext={datasetContext}
               />
             </div>
+          </div>
+        )}
+
+        {/* Generation Mean Analysis — feature-flagged (VITE_GMA_ENABLED) */}
+        {gmaEnabled && currentModule === "gma" && (
+          <div className="mx-auto max-w-6xl px-6 py-10 md:px-10">
+            <nav className="flex items-center gap-1 text-sm text-muted-foreground">
+              <button onClick={handleBackToModules} className="hover:text-foreground">Dashboard</button>
+              <ChevronRight className="h-3.5 w-3.5" />
+              <span>Quantitative Genetics</span>
+              <ChevronRight className="h-3.5 w-3.5" />
+              <span className="text-foreground">Generation Mean Analysis</span>
+            </nav>
+            <div className="mt-4">
+              <span className="inline-flex items-center rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary">
+                Quantitative Genetics · GMA v1.0
+              </span>
+              <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">Generation Mean Analysis</h1>
+              <p className="mt-1.5 max-w-3xl text-sm text-muted-foreground md:text-base">
+                Analyse the mean performance of parental, filial and backcross generations to estimate additive, dominance and
+                epistatic genetic effects, assess genetic model adequacy and investigate the inheritance of quantitative traits.
+              </p>
+            </div>
+            <div className="mt-8"><GenerationMeanAnalysis /></div>
           </div>
         )}
 

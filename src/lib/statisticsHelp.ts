@@ -1,3 +1,5 @@
+import { answerGmaQuestion } from "@/lib/gma/gmaExplain";
+
 /** Workshop-safe statistical FAQ; not a language model and not dataset-specific analysis.
  * Questions outside these verified explanations are not sent to upload tutorials. */
 export interface VerifiedStatisticsAnswer {
@@ -6,6 +8,8 @@ export interface VerifiedStatisticsAnswer {
   points?: string[];
 }
 export function answerStatisticalQuestion(question: string): VerifiedStatisticsAnswer | null {
+  const gma = answerGmaQuestion(question);
+  if (gma) return gma;
   const q = question.toLowerCase().trim();
   const hasLsd = /\b(lsd|least significant difference)\b/.test(q);
   const hasTukey = /\b(tukey|hsd|honestly significant difference)\b/.test(q);
@@ -71,6 +75,6 @@ export function answerStatisticalQuestion(question: string): VerifiedStatisticsA
 
 export function isUnansweredStatisticalQuestion(question: string): boolean {
   return /\b(what|why|how|when|should|explain|calculate|interpret|difference|meaning|mean|formula)\b/i.test(question)
-    && /\b(anova|statistics?|statistical|lsd|tukey|hsd|cv|variance|p.value|f.test|correlat\w*|normality|heritability|regression|blup|mean separation|experimental design)\b/i.test(question)
+    && /\b(anova|statistics?|statistical|lsd|tukey|hsd|cv|variance|p.value|f.test|correlat\w*|normality|heritability|regression|blup|mean separation|experimental design|generation mean|scaling tests?|epista\w*|gene action)\b/i.test(question)
     && answerStatisticalQuestion(question) === null;
 }

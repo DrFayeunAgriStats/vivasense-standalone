@@ -26,18 +26,20 @@ function SupportPilot() {
 
 function UsageVisit() {
   const { user } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const previous = useRef("");
   useEffect(() => {
     if (!user) { previous.current = ""; return; }
-    const key = `${user.id}:${pathname}`;
+    const gmaVisit = pathname.startsWith("/workspace") && new URLSearchParams(search).get("module") === "gma";
+    const key = `${user.id}:${pathname}${gmaVisit ? ":gma" : ""}`;
     if (previous.current === key) return;
     previous.current = key;
     const module = pathname.startsWith("/relationship-analysis/general") ? "correlation"
       : pathname.startsWith("/relationship-analysis/regression") ? "regression"
-      : pathname.startsWith("/data-capture") ? "data_capture" : "workspace";
+      : pathname.startsWith("/data-capture") ? "data_capture"
+      : gmaVisit ? "generation_mean_analysis" : "workspace";
     void recordActivity(module, "visit", crypto.randomUUID());
-  }, [user?.id, pathname]);
+  }, [user?.id, pathname, search]);
   return null;
 }
 

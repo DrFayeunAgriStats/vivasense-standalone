@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { CircleHelp, Sparkles } from "lucide-react";
+import { CircleHelp, Dna, Sparkles } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { advancedBetaEnabled } from "@/lib/advancedRelease";
+import { gmaEnabled } from "@/lib/gma/gmaRelease";
 import { VivaSenseUserMenu } from "@/components/vivasense/VivaSenseUserMenu";
 
 export function Header() {
@@ -26,6 +27,18 @@ export function Header() {
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Advanced <span className="text-xs text-muted-foreground">(Beta)</span></span>
+          </Link>
+        )}
+        {gmaEnabled && (
+          <Link
+            to="/workspace?module=gma"
+            data-testid="header-gma"
+            title="Generation Mean Analysis — scientific validation in progress"
+            aria-label="Open Generation Mean Analysis — scientific validation in progress"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Dna className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">GMA <span className="text-xs text-muted-foreground">(Validation)</span></span>
           </Link>
         )}
         <Link
