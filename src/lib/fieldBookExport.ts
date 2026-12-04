@@ -24,11 +24,6 @@ export interface FieldBookOptions {
   traitColumns: string[];
 }
 
-/** Fixed leading columns present for every design (blank where a design lacks the field). */
-const STANDARD_HEADERS = [
-  "Plot Number", "Replication", "Block", "Row", "Column", "Treatment", "Genotype",
-] as const;
-
 function str(v: unknown): string | number {
   if (v == null) return "";
   if (typeof v === "number") return v;
@@ -45,72 +40,69 @@ function treatmentLabel(row: FieldbookRow): string {
   return parts.join(" / ");
 }
 
-/** Extra factor columns for the design (empty for simple designs). */
-function factorColumns(opts: FieldBookOptions): { header: string; key: (row: FieldbookRow) => unknown }[] {
+type FieldColumn = { header: string; key: (row: FieldbookRow) => unknown };
+
+/** Keep only design-relevant identifiers; do not synthesize a genotype column. */
+function designColumns(rows: FieldbookRow[], opts: FieldBookOptions): FieldColumn[] {
   const d = opts.design;
-  if (d === "factorial_rcbd" || d === "factorial") {
-    return [
-      { header: opts.factorAName?.trim() || "Factor A", key: (r) => r.factor_a_level },
-      { header: opts.factorBName?.trim() || "Factor B", key: (r) => r.factor_b_level },
-    ];
+  const field = (header: string, key: string): FieldColumn => ({ header, key: (r) => r[key] });
+  const cols: FieldColumn[] = [field("Plot Number", "plot_id")];
+  const has = (key: string) => rows.some((r) => r[key] != null);
+  const rcbd = ["rcbd", "factorial_rcbd", "factorial", "split_plot", "split_plot_rcbd", "split_split"].includes(d);
+  const factorial = ["factorial", "factorial_crd", "factorial_rcbd"].includes(d);
+  const split = ["split_plot", "split_plot_rcbd", "split_split"].includes(d);
+
+  if (rcbd) {
+    cols.push({ header: "Block", key: (r) => r.block ?? r.rep });
+  } else {
+    if (has("rep")) cols.push(field("Replication", "rep"));
+    if (has("block")) cols.push(field("Block", "block"));
   }
-  if (d === "split_plot") {
-    return [
-      { header: "Main Plot Factor", key: (r) => r.main_treatment },
-      { header: "Sub Plot Factor", key: (r) => r.sub_treatment },
-    ];
+  if (has("row")) cols.push(field("Row", "row"));
+  if (has("column")) cols.push(field("Column", "column"));
+
+  if (factorial) {
+    cols.push(
+      field(opts.factorAName?.trim() || "Factor A", "factor_a_level"),
+      field(opts.factorBName?.trim() || "Factor B", "factor_b_level"),
+      { header: "Treatment Combination", key: treatmentLabel },
+    );
+  } else if (split) {
+    cols.push(
+      field("Main Plot ID", "main_plot"),
+      field("Main Plot Factor", "main_treatment"),
+      field("Subplot ID", "sub_plot"),
+      field("Subplot Factor", "sub_treatment"),
+    );
+    if (d === "split_split") {
+      cols.push(field("Sub-Subplot ID", "sub_sub_plot"), field("Sub-Subplot Factor", "sub_sub_treatment"));
+    }
+  } else {
+    cols.push({ header: "Treatment", key: treatmentLabel });
   }
-  if (d === "split_split") {
-    return [
-      { header: "Main Plot Factor", key: (r) => r.main_treatment },
-      { header: "Sub Plot Factor", key: (r) => r.sub_treatment },
-      { header: "Sub-Sub Plot Factor", key: (r) => r.sub_sub_treatment },
-    ];
-  }
-  return [];
+  return cols;
 }
 
-/**
- * Build the field book as an array-of-arrays (row 0 = headers). Pure and
- * side-effect free so it can be unit-tested and reused.
- */
+/** Build the field book (row 0 = headers), preserving plot order and labels. */
 export function buildFieldBookAoa(
   fieldbook: FieldbookRow[],
   opts: FieldBookOptions,
 ): (string | number)[][] {
-  const factors = factorColumns(opts);
+  const columns = designColumns(fieldbook, opts);
   const traits = opts.traitColumns.map((t) => t.trim()).filter(Boolean);
-
-  const headers: string[] = [
-    ...STANDARD_HEADERS,
-    ...factors.map((f) => f.header),
-    ...traits,
-    "Remarks",
-  ];
-
-  const rows = fieldbook.map((row) => {
-    const label = treatmentLabel(row);
-    const standard: (string | number)[] = [
-      str(row.plot_id),
-      str(row.rep),
-      str(row.block),
-      str(row.row),
-      str(row.column),
-      label,
-      label, // Genotype: the entry identifier (equals treatment for genotype trials)
-    ];
-    const factorCells = factors.map((f) => str(f.key(row)));
-    const traitCells = traits.map(() => ""); // empty — filled in the field
-    return [...standard, ...factorCells, ...traitCells, ""]; // trailing Remarks
-  });
-
+  const headers = [...columns.map((c) => c.header), ...traits, "Remarks"];
+  const rows = fieldbook.map((row) => [
+    ...columns.map((c) => str(c.key(row))),
+    ...traits.map(() => ""),
+    "",
+  ]);
   return [headers, ...rows];
 }
 
 /** Column widths for a clean, printable sheet. */
 function columnWidths(headers: string[]): { wch: number }[] {
   return headers.map((h) => {
-    if (h === "Treatment" || h === "Genotype" || h.startsWith("Factor") || h.includes("Plot Factor")) return { wch: 16 };
+    if (h.startsWith("Treatment") || h.startsWith("Factor") || h.includes("Factor")) return { wch: 16 };
     if (h === "Remarks") return { wch: 28 };
     if (["Plot Number", "Replication", "Block", "Row", "Column"].includes(h)) return { wch: 12 };
     return { wch: 14 }; // trait columns
