@@ -99,6 +99,17 @@ export function buildFieldBookAoa(
   return [headers, ...rows];
 }
 
+/** Machine-readable CSV: retain backend keys except provably redundant aliases. */
+export function fieldLayoutCsvColumns(rows: FieldbookRow[], design: string): string[] {
+  if (!rows.length) return [];
+  const same = (a: string, b: string) => rows.every((r) => r[a] != null && r[b] != null && String(r[a]) === String(r[b]));
+  const duplicateRep = ["rcbd", "factorial_rcbd", "factorial"].includes(design) && same("rep", "block");
+  return Object.keys(rows[0]).filter((key) =>
+    !(key === "rep" && duplicateRep) &&
+    !(key === "genotype" && same("genotype", "treatment"))
+  );
+}
+
 /** Column widths for a clean, printable sheet. */
 function columnWidths(headers: string[]): { wch: number }[] {
   return headers.map((h) => {
