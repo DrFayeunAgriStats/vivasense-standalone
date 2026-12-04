@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildFieldBookAoa } from "./fieldBookExport";
+import { buildFieldBookAoa, fieldLayoutCsvColumns } from "./fieldBookExport";
 
 describe("design-specific field book columns", () => {
   it("exports RCBD treatment once and uses Block instead of duplicate Replication", () => {
@@ -38,5 +38,16 @@ describe("design-specific field book columns", () => {
   it("preserves nested split-split plot identifiers", () => {
     const result = buildFieldBookAoa([{ plot_id: 1, rep: 1, main_plot: 1, main_treatment: "A", sub_plot: 2, sub_treatment: "B", sub_sub_plot: 3, sub_sub_treatment: "C" }], { design: "split_split", traitColumns: [] });
     expect(result).toEqual([["Plot Number", "Block", "Main Plot ID", "Main Plot Factor", "Subplot ID", "Subplot Factor", "Sub-Subplot ID", "Sub-Subplot Factor", "Remarks"], [1, 1, 1, "A", 2, "B", 3, "C", ""]]);
+  });
+});
+
+describe("layout CSV columns", () => {
+  it("drops duplicate RCBD replication and genotype aliases only", () => {
+    const rows = [{ plot_id: 1, rep: 1, block: 1, treatment: "T3", genotype: "T3" }];
+    expect(fieldLayoutCsvColumns(rows, "rcbd")).toEqual(["plot_id", "block", "treatment"]);
+  });
+  it("retains genuine incomplete block identifiers and distinct factor data", () => {
+    const rows = [{ plot_id: 1, rep: 2, block: 1, treatment: "T3", genotype: "G1" }];
+    expect(fieldLayoutCsvColumns(rows, "alpha_lattice")).toEqual(["plot_id", "rep", "block", "treatment", "genotype"]);
   });
 });
