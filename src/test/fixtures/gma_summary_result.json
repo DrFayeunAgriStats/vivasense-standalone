@@ -14,11 +14,13 @@
   "runtime_validated": false,
   "scientifically_validated": false,
   "production_ready": false,
-  "label": "Implemented and tested; scientific validation in progress. Not for confirmatory use."
+  "label": "Research Preview \u2014 Scientific Validation in Progress",
+  "disclosure": "Generation Mean Analysis v1.0 is undergoing scientific and methodological validation. Results are intended for evaluation and verification and should not yet be relied upon independently for publication or breeding decisions.",
+  "access": "Restricted research preview: available only to authorised VivaSense administrator accounts."
  },
  "status": "ok",
  "analysis_metadata": {
-  "generated_at": "2026-12-05T04:13:23.383705+00:00",
+  "generated_at": "2026-12-05T06:18:48.152095+00:00",
   "input_fingerprint_sha256": "a710f2427f2aa2a7955925b2f9fdfb3fd4d78af674f680cae5bed2b306054fdc",
   "engine": "vivasense_gma.R",
   "engine_version": "1.0.0",

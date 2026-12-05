@@ -3,7 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table } from "./GmaTable";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -37,6 +38,50 @@ function ChartCard({ title, note, children, file }: { title: string; note: strin
       </CardHeader>
       <CardContent><div ref={ref} className="h-72 w-full">{children}</div></CardContent>
     </Card>
+  );
+}
+
+function ExperimentalComparison({ js }: { js: NonNullable<GmaGroupResult["joint_scaling_test"]> }) {
+  const exp = js.experimental_small_sample!;
+  const assumptions = (a?: string | string[]) => (Array.isArray(a) ? a.join("; ") : a ?? "");
+  const rows: { method: string; stat: string; df: string; p?: number; status: string; notes: string }[] = [
+    { method: "Cavalli joint scaling test (classical)", stat: `χ² = ${fmt(js.statistic)}`, df: String(js.df ?? "—"), p: js.p_value,
+      status: "Primary test (used in conclusions)", notes: "Generation variances treated as known; chi-square reference." },
+  ];
+  const wj = exp.welch_james;
+  if (wj?.available) rows.push({ method: wj.method ?? "Welch–James approximate F", stat: `F = ${fmt(wj.F)}`,
+    df: `${fmt(wj.df1, 2)}, ${fmt(wj.df2, 2)}`, p: wj.p_value, status: "EXPERIMENTAL — comparison only",
+    notes: "Independent generations, normal errors, variances estimated with stated df." });
+  const bs = exp.bootstrap;
+  if (bs?.available) rows.push({ method: bs.method ?? "Parametric bootstrap", stat: `χ² = ${fmt(js.statistic)} (bootstrap reference)`,
+    df: `B = ${bs.B}`, p: bs.p_value, status: "EXPERIMENTAL — comparison only",
+    notes: `${assumptions(bs.assumptions)} Seed ${bs.seed}; Monte Carlo SE of p ${fmt(bs.monte_carlo_se_of_p, 4)}.` });
+  return (
+    <div className="rounded-md border border-dashed border-amber-400 p-3 text-sm" data-testid="gma-experimental-comparison">
+      <p className="font-medium">EXPERIMENTAL small-sample joint tests — comparison only</p>
+      <p className="mt-1 text-xs text-muted-foreground">
+        These methods are under evaluation and are not approved defaults. The classical test above remains the primary test and the only one
+        used in the conclusions. They are never applied to correlated or design-adjusted means. Small-sample limitation: with few independent
+        units per generation every approximation is uncertain; see the user guide.
+      </p>
+      {!exp.available ? (
+        <p className="mt-2 text-xs">Not computed: {exp.reason}</p>
+      ) : (
+        <div className="mt-2">
+          <Table>
+            <TableHeader><TableRow>
+              {["Method", "Statistic", "df / resamples", "p", "Status", "Assumptions and notes"].map((h) => <TableHead key={h}>{h}</TableHead>)}
+            </TableRow></TableHeader>
+            <TableBody>{rows.map((r) => (
+              <TableRow key={r.method}>
+                <TableCell className="font-medium">{r.method}</TableCell><TableCell>{r.stat}</TableCell><TableCell>{r.df}</TableCell>
+                <TableCell>{pfmt(r.p)}</TableCell><TableCell>{r.status}</TableCell><TableCell className="text-xs">{r.notes}</TableCell>
+              </TableRow>))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -154,6 +199,14 @@ export function GmaResults({ result, alpha }: { result: GmaResponse; alpha: numb
               <li>Joint scaling test: {g.joint_scaling_test?.available ? `χ² = ${fmt(g.joint_scaling_test.statistic)}, df = ${g.joint_scaling_test.df}, p = ${pfmt(g.joint_scaling_test.p_value)}` : g.joint_scaling_test?.reason}</li>
               <li>{g.epistasis_type?.message}</li>
             </ul>
+          )}
+          {ok && g.joint_scaling_test?.small_sample_warning && (
+            <p role="alert" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-900/20 dark:text-amber-100" data-testid="gma-small-sample-warning">
+              <span className="font-semibold">Small-sample warning: </span>{g.joint_scaling_test.small_sample_warning}
+            </p>
+          )}
+          {ok && g.joint_scaling_test?.available && g.joint_scaling_test.experimental_small_sample && (
+            <ExperimentalComparison js={g.joint_scaling_test} />
           )}
           {(g.issues ?? []).length > 0 && (
             <div className="rounded-md border p-3 text-sm">

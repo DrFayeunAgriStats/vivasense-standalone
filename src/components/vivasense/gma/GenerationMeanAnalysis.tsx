@@ -6,16 +6,16 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table } from "./GmaTable";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
-import { API_BASE } from "@/services/apiConfig";
 import {
-  getGmaExample, gmaErrorMessage, listGmaExamples, runGma, templateUrl, validateGma,
+  downloadGmaTemplate, getGmaExample, gmaErrorMessage, listGmaExamples, runGma, validateGma,
 } from "@/lib/gma/gmaApi";
-import { gmaReadinessBanner, gmaReadinessNotice } from "@/lib/gma/gmaRelease";
+import { gmaReadinessBanner, gmaReadinessNotice } from "@/lib/gma/gmaDisclosure";
 import { suggestMapping } from "@/lib/gma/gmaMapping";
 import {
   GMA_GENERATIONS, type GmaDirection, type GmaExampleSummary, type GmaMapping, type GmaMode, type GmaRequest,
@@ -51,7 +51,7 @@ function ColumnSelect({ role, columns, value, onChange, required }: {
   );
 }
 
-export function GenerationMeanAnalysis() {
+export function GenerationMeanAnalysis({ experimentalAvailable = false }: { experimentalAvailable?: boolean } = {}) {
   const [step, setStep] = useState(0);
   const [records, setRecords] = useState<Record<string, unknown>[]>([]);
   const [source, setSource] = useState<string>("");
@@ -73,6 +73,8 @@ export function GenerationMeanAnalysis() {
   const [direction, setDirection] = useState<Record<string, GmaDirection>>({});
   const [crosses, setCrosses] = useState<string[]>([]);
   const [reduced, setReduced] = useState<string[][]>([]);
+  const [experimental, setExperimental] = useState(false);
+  const [bootstrapB, setBootstrapB] = useState(1999);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<GmaResponse | null>(null);
@@ -117,6 +119,8 @@ export function GenerationMeanAnalysis() {
     design_independence_confirmed: mode === "summary" && uncertaintySource === "design_adjusted" ? independenceConfirmed : false,
     rows_are_independent_units_confirmed: mode === "raw" && !mapping.experimental_unit ? unitsConfirmed : false,
     trait_direction: direction, reduced_models: reduced,
+    experimental_small_sample: experimentalAvailable && experimental,
+    bootstrap_B: bootstrapB,
   });
 
   const review = async () => {
@@ -161,8 +165,8 @@ export function GenerationMeanAnalysis() {
               <Input id="gma-file" type="file" accept=".csv,.xlsx,.xls" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
             </div>
             <div className="flex flex-wrap gap-2">
-              <a className="underline" href={`${API_BASE}${templateUrl("raw")}`}>Raw-data template (CSV)</a>
-              <a className="underline" href={`${API_BASE}${templateUrl("summary")}`}>Summary-statistics template (CSV)</a>
+              <Button type="button" size="sm" variant="link" className="h-auto p-0 underline" onClick={() => downloadGmaTemplate("raw").catch((e) => setError(gmaErrorMessage(e)))}>Raw-data template (CSV)</Button>
+              <Button type="button" size="sm" variant="link" className="h-auto p-0 underline" onClick={() => downloadGmaTemplate("summary").catch((e) => setError(gmaErrorMessage(e)))}>Summary-statistics template (CSV)</Button>
             </div>
             <div>
               <p className="font-medium">Simulated teaching datasets</p>
@@ -398,6 +402,30 @@ export function GenerationMeanAnalysis() {
               </div>
             </div>
             <p className="text-xs text-muted-foreground">Scaling tests (with Holm adjustment), the joint scaling test, the three-parameter and six-parameter models and heterosis are always computed where the data allow. Environments are analysed separately and never pooled.</p>
+            {experimentalAvailable && (
+              <div className="rounded-md border border-dashed border-amber-400 p-3" data-testid="gma-experimental-config">
+                <label className="flex items-start gap-2">
+                  <Checkbox checked={experimental} onCheckedChange={(v) => setExperimental(!!v)} aria-label="Compare experimental small-sample joint tests" />
+                  <span>
+                    <span className="font-medium">EXPERIMENTAL — compare small-sample joint tests</span>
+                    <span className="block text-xs text-muted-foreground">
+                      Also computes the Welch–James approximate F test and a parametric bootstrap of the joint scaling statistic, for comparison
+                      with the classical Cavalli chi-square test. Neither is an approved default; the classical test remains the primary test and
+                      is the only one used in conclusions. They are not applied to correlated (covariance-matrix) or design-adjusted means.
+                    </span>
+                  </span>
+                </label>
+                {experimental && (
+                  <div className="mt-2 flex items-center gap-2">
+                    <Label htmlFor="gma-bootstrap-b">Bootstrap resamples (B)</Label>
+                    <Select value={String(bootstrapB)} onValueChange={(v) => setBootstrapB(Number(v))}>
+                      <SelectTrigger id="gma-bootstrap-b" className="w-32" aria-label="Bootstrap resamples"><SelectValue /></SelectTrigger>
+                      <SelectContent>{[499, 999, 1999, 4999].map((b) => <SelectItem key={b} value={String(b)}>{b}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                )}
+              </div>
+            )}
             {reducedEnabled && (
               <div className="rounded-md border p-3">
                 <p className="font-medium">Exploratory reduced epistatic models</p>

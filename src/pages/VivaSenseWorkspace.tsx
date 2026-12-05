@@ -1,5 +1,5 @@
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { advancedBetaEnabled, advancedBetaNotice } from "@/lib/advancedRelease";
 import { ArrowLeft, AlertCircle, LayoutGrid, Sigma, Dna, Sparkles, ChevronRight } from "lucide-react";
@@ -22,12 +22,16 @@ import { recordAnalysis, recordAnalysisFailure } from "@/services/history/histor
 import { AnalysisHistoryList } from "@/components/vivasense/history/AnalysisHistoryList";
 import { StudyGrid } from "@/components/vivasense/studies/StudyGrid";
 import { FieldLayoutGenerator } from "@/components/vivasense/FieldLayoutGenerator";
-import { GenerationMeanAnalysis } from "@/components/vivasense/gma/GenerationMeanAnalysis";
-import { gmaEnabled } from "@/lib/gma/gmaRelease";
+import { gmaReadinessBanner, useGmaAccess } from "@/lib/gma/gmaRelease";
+import { GmaAccessGate } from "@/components/vivasense/gma/GmaAccessGate";
 import { CropProtectionDashboard } from "@/components/vivasense/crop-protection/CropProtectionDashboard";
 import { WorkspaceV3Dashboard } from "@/components/vivasense/workspace/v3/WorkspaceV3Dashboard";
 import type { DatasetContext } from "@/types/geneticsUpload";
 import { readPersistentRcbdAnalysis } from "@/services/persistenceRcbdApi";
+
+// Loaded only after the server confirms access, so unauthorised users never download the GMA bundle.
+const GenerationMeanAnalysis = lazy(() =>
+  import("@/components/vivasense/gma/GenerationMeanAnalysis").then((m) => ({ default: m.GenerationMeanAnalysis })));
 
 type ModuleType = "selection" | "anova" | "genetics" | "crop-protection" | "advanced" | "results" | "field-layout" | "gma";
 type WorkspaceSection = "overview" | "anova" | "genetics" | "advanced";
@@ -41,6 +45,7 @@ interface AnalysisState {
 
 export default function VivaSenseWorkspace() {
   const { user } = useAuth();
+  const gmaAccess = useGmaAccess(user?.id);
   const { toast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -60,7 +65,8 @@ export default function VivaSenseWorkspace() {
       setCurrentModule("crop-protection");
     } else if (m === "field-layout") {
       setError(null);
-      setCurrentModule("field-layout");    } else if (m === "gma" && gmaEnabled) {
+      setCurrentModule("field-layout");    } else if (m === "gma") {
+      // Direct navigation: the screen below renders GMA only after the server confirms access.
       setError(null);
       setCurrentModule("gma");
     }
@@ -509,8 +515,9 @@ export default function VivaSenseWorkspace() {
           </div>
         )}
 
-        {/* Generation Mean Analysis — feature-flagged (VITE_GMA_ENABLED) */}
-        {gmaEnabled && currentModule === "gma" && (
+        {/* Generation Mean Analysis — restricted research preview; access decided server-side */}
+        {currentModule === "gma" && (
+          <GmaAccessGate state={gmaAccess.state} onBack={handleBackToModules}>
           <div className="mx-auto max-w-6xl px-6 py-10 md:px-10">
             <nav className="flex items-center gap-1 text-sm text-muted-foreground">
               <button onClick={handleBackToModules} className="hover:text-foreground">Dashboard</button>
@@ -523,14 +530,22 @@ export default function VivaSenseWorkspace() {
               <span className="inline-flex items-center rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary">
                 Quantitative Genetics · GMA v1.0
               </span>
+              <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900">
+                {gmaReadinessBanner}
+              </span>
               <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">Generation Mean Analysis</h1>
               <p className="mt-1.5 max-w-3xl text-sm text-muted-foreground md:text-base">
                 Analyse the mean performance of parental, filial and backcross generations to estimate additive, dominance and
                 epistatic genetic effects, assess genetic model adequacy and investigate the inheritance of quantitative traits.
               </p>
             </div>
-            <div className="mt-8"><GenerationMeanAnalysis /></div>
+            <div className="mt-8">
+              <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+                <GenerationMeanAnalysis experimentalAvailable={gmaAccess.info?.experimental_small_sample_available === true} />
+              </Suspense>
+            </div>
           </div>
+          </GmaAccessGate>
         )}
 
         {/* Field Layout Screen */}

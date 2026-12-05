@@ -2,7 +2,8 @@
 // Usage: API=http://localhost:8121 API_OFF=http://localhost:8122 UI=http://localhost:5174 node e2e/gma_release.mjs
 // Covers: example loading, validation, configuration, analysis, all result tabs, the four exports, Holm/terminology
 // rendering, design safeguards, error recovery, desktop and mobile layouts, backend flag-off behaviour and the network
-// destinations used. NOT covered (no authenticated staging stack available): the Supabase auth guard, the
+// destinations used; Phase III: disclosure, authenticated template download, experimental comparison, mobile scroll
+// cue and (with API_ADMIN) server-side refusal of unauthenticated requests. NOT covered (no authenticated staging stack available): the Supabase auth guard, the
 // record_usage_event RPC round-trip and the workspace navigation entry.
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
@@ -14,13 +15,13 @@ const results = []; const check = (n, ok, d = "") => { results.push({ name: n, o
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? undefined });
 const hosts = new Set(); const offHost = [];
 
-async function open(label, ctxOpts) {
+async function open(label, ctxOpts, query = "") {
   const ctx = await browser.newContext({ acceptDownloads: true, ...ctxOpts }); const page = await ctx.newPage();
   const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   page.on("response", (r) => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url()}`); });
   page.on("request", (r) => { const u = new URL(r.url()); hosts.add(u.host); if (![new URL(UI).host, new URL(API).host].includes(u.host)) offHost.push({ label, url: r.url(), body: r.postData()?.slice(0, 200) }); });
-  await page.goto(`${UI}/e2e/gma.html`); return { ctx, page, errors };
+  await page.goto(`${UI}/e2e/gma.html${query}`); return { ctx, page, errors };
 }
 const tick = async (page, name) => page.getByRole("checkbox", { name }).click();
 async function loadSummaryAndReview(page, { designAdjusted = false } = {}) {
@@ -42,6 +43,16 @@ const run = (page) => page.getByRole("button", { name: "Run generation mean anal
   const { ctx, page, errors } = await open("desktop", { viewport: { width: 1400, height: 1000 } });
   const ex = await page.getByRole("button", { name: /Dataset A/ }).count();
   check("examples are listed from the backend", ex === 1, ex);
+  check("disclosure banner shows the exact Research Preview wording",
+    await page.getByText("Research Preview — Scientific Validation in Progress").count() >= 1 &&
+    await page.getByText(/should not yet be relied upon independently for publication or breeding decisions/).count() >= 1);
+  {
+    const dl = page.waitForEvent("download", { timeout: 30000 });
+    await page.getByRole("button", { name: "Raw-data template (CSV)" }).click(); const d = await dl;
+    const p = path.join(OUT, d.suggestedFilename()); await d.saveAs(p);
+    check("template downloads through the authenticated API client", fs.readFileSync(p, "utf8").startsWith("Cross,Generation"), d.suggestedFilename());
+  }
+  check("experimental option hidden when the server does not offer it", await page.getByTestId("gma-experimental-config").count() === 0);
   await loadSummaryAndReview(page);
   check("configure step shows the multiplicity option with Holm default", await page.getByRole("combobox", { name: "Multiplicity convention" }).textContent().then((t) => /Holm/.test(t)));
   const respP = page.waitForResponse((r) => r.url().endsWith("/analysis/generation-mean") && r.request().method() === "POST");
@@ -74,10 +85,36 @@ const run = (page) => page.getByRole("button", { name: "Run generation mean anal
     await page.getByRole("button", { name: f }).click(); const d = await dl; const p = path.join(OUT, d.suggestedFilename()); await d.saveAs(p);
     const size = fs.statSync(p).size; let extra = true, why = "";
     if (f === "JSON") { const j = JSON.parse(fs.readFileSync(p, "utf8")); extra = JSON.stringify(j).includes("p_value_holm"); why = "p_value_holm present"; }
-    if (f === "CSV") { const c = fs.readFileSync(p, "utf8"); extra = /Holm/i.test(c); why = "Holm column present"; }
+    if (f === "CSV") { const c = fs.readFileSync(p, "utf8"); extra = /Holm/i.test(c) && c.includes("Research Preview — Scientific Validation in Progress"); why = "Holm column and disclosure present"; }
+    if (f === "JSON") { const j = JSON.parse(fs.readFileSync(p, "utf8")); extra = extra && j.readiness?.label === "Research Preview — Scientific Validation in Progress"; why += "; disclosure present"; }
     check(`export ${f} downloads (${size} bytes; ${why || "non-empty"})`, size > 200 && extra, size);
   }
   check("no page errors (desktop)", errors.length === 0, errors.join(" | ").slice(-1500));
+  await ctx.close();
+}
+
+// ---------- 1b. Experimental comparison (opt-in) ----------
+{
+  const { ctx, page, errors } = await open("experimental", { viewport: { width: 1400, height: 1000 } }, "?experimental=1");
+  await loadSummaryAndReview(page);
+  check("experimental comparison is offered but not ticked by default",
+    await page.getByRole("checkbox", { name: "Compare experimental small-sample joint tests" }).isChecked() === false);
+  await page.getByRole("checkbox", { name: "Compare experimental small-sample joint tests" }).click();
+  await page.getByRole("combobox", { name: "Bootstrap resamples" }).click(); await page.getByRole("option", { name: "499", exact: true }).click();
+  const respP = page.waitForResponse((r) => r.url().endsWith("/analysis/generation-mean") && r.request().method() === "POST");
+  await run(page); const resp = await respP; const body = await resp.json(); const req = JSON.parse(resp.request().postData());
+  check("request opts in with B = 499", req.experimental_small_sample === true && req.bootstrap_B === 499, JSON.stringify({ e: req.experimental_small_sample, B: req.bootstrap_B }));
+  const exp = body.results[0].joint_scaling_test.experimental_small_sample;
+  check("backend returns Welch-James and bootstrap", exp?.welch_james?.available && exp?.bootstrap?.available, JSON.stringify(exp).slice(0, 300));
+  const panel = page.getByTestId("gma-experimental-comparison"); await panel.waitFor();
+  const t = await panel.textContent();
+  check("comparison shows method, statistic, df, p and EXPERIMENTAL status", /Cavalli/.test(t) && /F = /.test(t) && /B = 499/.test(t) && /EXPERIMENTAL — comparison only/.test(t) && /Primary test/.test(t), t.slice(0, 400));
+  await page.screenshot({ path: path.join(OUT, "desktop_experimental_comparison.png"), fullPage: true });
+  check("classical joint result unchanged by the experimental option", body.results[0].joint_scaling_test.p_value > 0);
+  const dl = page.waitForEvent("download", { timeout: 60000 });
+  await page.getByRole("button", { name: "CSV" }).click(); const d = await dl; const p = path.join(OUT, "experimental_" + d.suggestedFilename()); await d.saveAs(p);
+  check("CSV export carries Table 8 (experimental comparison)", /Table 8\. EXPERIMENTAL/.test(fs.readFileSync(p, "utf8")));
+  check("no page errors (experimental)", errors.length === 0, errors.join(" | ").slice(-1500));
   await ctx.close();
 }
 
@@ -133,8 +170,25 @@ const run = (page) => page.getByRole("button", { name: "Run generation mean anal
   for (const t of ["Overview", "Scaling Tests", "Visualisations"]) { await page.getByRole("tab", { name: t }).click(); await page.waitForTimeout(150); await page.screenshot({ path: path.join(OUT, `mobile_${t.replace(/\W+/g, "_")}.png`), fullPage: true }); }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check("mobile: page does not scroll horizontally (wide tables scroll inside their containers)", overflow <= 1, `overflow ${overflow}px`);
+  await page.getByRole("tab", { name: "Scaling Tests" }).click();
+  const cue = page.getByTestId("gma-scroll-cue").first();
+  check("mobile: horizontal-scroll cue visible above wide tables", await cue.isVisible() && /Swipe sideways/.test(await cue.textContent()));
+  const scrollable = await page.evaluate(() => [...document.querySelectorAll("[data-testid=gma-results] table")].some((t) => t.parentElement.scrollWidth > t.parentElement.clientWidth + 1));
+  check("mobile: at least one result table actually scrolls horizontally inside its container", scrollable);
+  await page.screenshot({ path: path.join(OUT, "mobile_scroll_cue.png"), fullPage: false });
   check("no page errors (mobile)", errors.length === 0, errors.join(" | ").slice(-1500));
   await ctx.close();
+}
+
+// ---------- 5b. Server-side access control (backend in default admin mode, no token) ----------
+if (process.env.API_ADMIN) {
+  const A = process.env.API_ADMIN; const out = [];
+  for (const [m, u] of [["GET", "/analysis/generation-mean/access"], ["GET", "/analysis/generation-mean/examples"], ["GET", "/analysis/generation-mean/templates/raw"], ["POST", "/analysis/generation-mean"], ["POST", "/export/generation-mean/word"], ["POST", "/export/generation-mean/json"]]) {
+    const r = await fetch(A + u, { method: m, headers: { "Content-Type": "application/json" }, body: m === "POST" ? "{}" : undefined });
+    const f = await fetch(A + u, { method: m, headers: { "Content-Type": "application/json", Authorization: "Bearer forged" }, body: m === "POST" ? "{}" : undefined });
+    out.push(`${m} ${u}: ${r.status}/${f.status}`);
+    check(`unauthenticated ${m} ${u} rejected (no token ${r.status}; forged token ${f.status})`, r.status === 401 && [401, 503].includes(f.status));
+  }
 }
 
 // ---------- 6. Backend flag off ----------

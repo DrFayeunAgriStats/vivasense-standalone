@@ -10,6 +10,6 @@ import "@/index.css";
 
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={new QueryClient()}><BrowserRouter>
-    <div className="mx-auto max-w-6xl p-3 md:p-6"><GenerationMeanAnalysis /></div><Toaster />
+    <div className="mx-auto max-w-6xl p-3 md:p-6"><GenerationMeanAnalysis experimentalAvailable={new URLSearchParams(location.search).get("experimental") === "1"} /></div><Toaster />
   </BrowserRouter></QueryClientProvider>
 );

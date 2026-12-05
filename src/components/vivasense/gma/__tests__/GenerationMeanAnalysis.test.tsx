@@ -10,7 +10,7 @@ vi.mock("@/lib/gma/gmaApi", () => ({
   getGmaExample: () => Promise.resolve(example),
   validateGma: (b: unknown) => validateGma(b),
   runGma: vi.fn(),
-  templateUrl: () => "#",
+  downloadGmaTemplate: vi.fn(() => Promise.resolve()),
   gmaErrorMessage: (e: Error) => e.message,
 }));
 class RO { observe() {} unobserve() {} disconnect() {} }
@@ -29,6 +29,19 @@ describe("GenerationMeanAnalysis form — Phase II safeguards", () => {
     expect(body.scale_multiplicity).toBe("holm");
     expect(body.design_independence_confirmed).toBe(false);
     expect(body.rows_are_independent_units_confirmed).toBe(false);
+    expect(body.experimental_small_sample).toBe(false); // Welch-James / bootstrap are never the default
+  });
+
+  it("the experimental comparison is opt-in, and absent when the server does not offer it", async () => {
+    const { unmount } = render(<GenerationMeanAnalysis />);
+    expect(screen.queryByTestId("gma-experimental-config")).toBeNull();
+    unmount();
+    render(<GenerationMeanAnalysis experimentalAvailable />);
+    expect(screen.queryByTestId("gma-experimental-config")).toBeNull(); // only on the configure step
+    await userEvent.click(await screen.findByRole("button", { name: example.title }));
+    await userEvent.click(await screen.findByRole("button", { name: /Review structure/ }));
+    await waitFor(() => expect(validateGma).toHaveBeenCalledTimes(1));
+    expect(validateGma.mock.calls[0][0].experimental_small_sample).toBe(false);
   });
 
   it("does not treat design-adjusted summaries as independent without explicit confirmation", async () => {

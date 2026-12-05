@@ -1,4 +1,5 @@
-import { vivaSenseRequest } from "@/services/vivasenseApiClient";
+import { vivaSenseRequest, type VivaSenseRequestOptions } from "@/services/vivasenseApiClient";
+import { gmaAuthToken } from "./gmaRelease";
 import type { GmaExample, GmaExampleSummary, GmaRequest, GmaResponse, GmaValidationResponse } from "./gmaTypes";
 
 const BASE = "/analysis/generation-mean";
@@ -13,8 +14,13 @@ export function buildGmaPayload(state: GmaRequest): GmaRequest {
   };
 }
 
+/** Every GMA request carries the signed-in user's token; the backend enforces administrator-only access. */
+async function gmaRequest<T>(path: string, options: VivaSenseRequestOptions = {}): Promise<T> {
+  return vivaSenseRequest<T>(path, { ...options, authToken: await gmaAuthToken() });
+}
+
 export const validateGma = (body: GmaRequest) =>
-  vivaSenseRequest<GmaValidationResponse>(`${BASE}/validate`, { method: "POST", jsonBody: buildGmaPayload(body), timeoutMs: 60000 });
+  gmaRequest<GmaValidationResponse>(`${BASE}/validate`, { method: "POST", jsonBody: buildGmaPayload(body), timeoutMs: 60000 });
 
 /** Backend refusals carry {error: {code, message}, issues}; surface the actionable message. */
 export function gmaErrorMessage(error: unknown): string {
@@ -32,28 +38,34 @@ export function gmaErrorMessage(error: unknown): string {
 }
 
 export const runGma = (body: GmaRequest) =>
-  vivaSenseRequest<GmaResponse>(BASE, { method: "POST", jsonBody: buildGmaPayload(body), timeoutMs: 120000 });
+  gmaRequest<GmaResponse>(BASE, { method: "POST", jsonBody: buildGmaPayload(body), timeoutMs: 120000 });
 
-export const listGmaExamples = () => vivaSenseRequest<{ examples: GmaExampleSummary[] }>(`${BASE}/examples`);
-export const getGmaExample = (id: string) => vivaSenseRequest<GmaExample>(`${BASE}/examples/${encodeURIComponent(id)}`);
+export const listGmaExamples = () => gmaRequest<{ examples: GmaExampleSummary[] }>(`${BASE}/examples`);
+export const getGmaExample = (id: string) => gmaRequest<GmaExample>(`${BASE}/examples/${encodeURIComponent(id)}`);
 
 export type GmaExportFormat = "word" | "csv" | "xlsx" | "json";
 const EXT: Record<GmaExportFormat, string> = { word: "docx", csv: "csv", xlsx: "xlsx", json: "json" };
 
-export async function exportGma(result: GmaResponse, format: GmaExportFormat): Promise<void> {
-  const blob = await vivaSenseRequest<Blob>(`/export/generation-mean/${format}`, {
-    method: "POST", jsonBody: result, responseType: "blob", timeoutMs: 120000,
-  });
+function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `generation_mean_analysis.${EXT[format]}`;
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
 }
 
-export function templateUrl(kind: "raw" | "summary"): string {
-  return `${BASE}/templates/${kind}`;
+export async function exportGma(result: GmaResponse, format: GmaExportFormat): Promise<void> {
+  const blob = await gmaRequest<Blob>(`/export/generation-mean/${format}`, {
+    method: "POST", jsonBody: result, responseType: "blob", timeoutMs: 120000,
+  });
+  saveBlob(blob, `generation_mean_analysis.${EXT[format]}`);
+}
+
+/** Templates are behind the same access control, so they are fetched with the token rather than linked. */
+export async function downloadGmaTemplate(kind: "raw" | "summary"): Promise<void> {
+  const blob = await gmaRequest<Blob>(`${BASE}/templates/${kind}`, { responseType: "blob", timeoutMs: 30000 });
+  saveBlob(blob, `gma_${kind}_template.csv`);
 }

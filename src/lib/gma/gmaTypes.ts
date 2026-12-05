@@ -38,6 +38,9 @@ export interface GmaRequest {
   uncertainty_source?: "per_generation_sample" | "design_adjusted" | null;
   design_independence_confirmed: boolean;
   rows_are_independent_units_confirmed: boolean;
+  /** EXPERIMENTAL comparison of small-sample joint tests; never replaces the classical test. */
+  experimental_small_sample?: boolean;
+  bootstrap_B?: number;
 }
 
 export interface GmaIssue {
@@ -127,6 +130,25 @@ export interface GmaGoodnessOfFit {
   reason?: string;
   reference_distribution?: string;
   conclusion?: string;
+  /** Set when the classical chi-square reference is known to be liberal (small per-generation df). */
+  small_sample_warning?: string;
+  experimental_small_sample?: GmaExperimentalJoint;
+}
+
+export interface GmaExperimentalJoint {
+  available: boolean;
+  experimental?: boolean;
+  reason?: string;
+  primary_test?: string;
+  note?: string;
+  welch_james?: {
+    available: boolean; method?: string; statistic_Q?: number; F?: number; df1?: number; df2?: number;
+    p_value?: number; significant?: boolean; reason?: string;
+  };
+  bootstrap?: {
+    available: boolean; method?: string; B?: number; seed?: number; p_value?: number; monte_carlo_se_of_p?: number;
+    null_quantile_95?: number; significant?: boolean; assumptions?: string | string[]; reason?: string;
+  };
 }
 
 export interface GmaModelFit {

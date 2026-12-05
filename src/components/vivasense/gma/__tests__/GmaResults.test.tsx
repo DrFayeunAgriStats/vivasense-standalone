@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import fixture from "@/test/fixtures/gma_summary_result.json";
+import experimentalFixture from "@/test/fixtures/gma_summary_result_experimental.json";
 import { GmaResults } from "../GmaResults";
 import type { GmaResponse } from "@/lib/gma/gmaTypes";
 
@@ -19,7 +20,7 @@ describe("GmaResults", () => {
       expect(screen.getByRole("tab", { name: tab })).toBeInTheDocument();
     }
     for (const label of ["Word report", "XLSX", "CSV", "JSON"]) expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
-    expect(screen.getByText(/scientific validation in progress/i)).toBeInTheDocument();
+    expect(screen.getByText("Research Preview — Scientific Validation in Progress")).toBeInTheDocument();
   });
 
   it("states that the saturated six-parameter fit is not evidence of adequacy", async () => {
@@ -74,5 +75,35 @@ describe("GmaResults", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Scaling Tests" }));
     expect(screen.getByRole("columnheader", { name: "90% CI" })).toBeInTheDocument();
     expect(screen.queryByRole("columnheader", { name: "95% CI" })).not.toBeInTheDocument();
+  });
+
+  it("shows a horizontal-scroll cue above wide tables (visible on small screens)", async () => {
+    render(<GmaResults result={result} alpha={0.05} />);
+    await userEvent.click(screen.getByRole("tab", { name: "Generation Statistics" }));
+    const cue = screen.getAllByTestId("gma-scroll-cue")[0];
+    expect(cue).toHaveTextContent("Swipe sideways to see all columns");
+    expect(cue.className).toContain("md:hidden");
+  });
+
+  it("warns explicitly when the classical joint test is used in inflated type I conditions", () => {
+    const r = structuredClone(result);
+    r.results[0].joint_scaling_test!.small_sample_warning = "Classical chi-square reference may be liberal (inflated type I error) here.";
+    render(<GmaResults result={r} alpha={0.05} />);
+    expect(screen.getByTestId("gma-small-sample-warning")).toHaveTextContent("inflated type I error");
+  });
+
+  it("no experimental comparison unless it was requested", () => {
+    render(<GmaResults result={result} alpha={0.05} />);
+    expect(screen.queryByTestId("gma-experimental-comparison")).toBeNull();
+  });
+
+  it("compares classical, Welch-James and bootstrap with method, statistic, df, p and experimental status", () => {
+    render(<GmaResults result={experimentalFixture as unknown as GmaResponse} alpha={0.05} />);
+    const panel = screen.getByTestId("gma-experimental-comparison");
+    for (const t of ["Cavalli joint scaling test (classical)", "Primary test (used in conclusions)", "Welch-James", "Parametric bootstrap",
+      "EXPERIMENTAL — comparison only", "B = 499", "never applied to correlated or design-adjusted means", "Small-sample limitation"]) {
+      expect(panel).toHaveTextContent(t);
+    }
+    expect(panel.textContent).toMatch(/F = \d/);
   });
 });
