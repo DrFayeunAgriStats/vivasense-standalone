@@ -10,6 +10,8 @@ import VivaSenseWorkspace from "@/pages/VivaSenseWorkspace";
 import GeneralCorrelationAnalysis from "@/pages/GeneralCorrelationAnalysis";
 import SimpleRegressionAnalysis from "@/pages/SimpleRegressionAnalysis";
 import { REGRESSION_PATH, regressionEnabled } from "@/lib/simpleRegression";
+import DescriptiveStatisticsAnalysis from "@/pages/DescriptiveStatisticsAnalysis";
+import { DESCRIPTIVE_PATH, descriptiveEnabled } from "@/lib/descriptiveStatistics";
 import DataCapture from "@/pages/DataCapture";
 import HelpLearning from "@/pages/HelpLearning";
 import { Toaster } from "@/components/ui/toaster";
@@ -36,6 +38,7 @@ function UsageVisit() {
     previous.current = key;
     const module = pathname.startsWith("/relationship-analysis/general") ? "correlation"
       : pathname.startsWith("/relationship-analysis/regression") ? "regression"
+      : pathname.startsWith("/basic-statistics/descriptive") ? "descriptive_statistics"
       : pathname.startsWith("/data-capture") ? "data_capture"
       : gmaVisit ? "generation_mean_analysis" : "workspace";
     void recordActivity(module, "visit", crypto.randomUUID());
@@ -69,6 +72,9 @@ function App() {
             />
             {regressionEnabled && (
               <Route path={REGRESSION_PATH} element={<VivaSenseAuthGuard><SimpleRegressionAnalysis /></VivaSenseAuthGuard>} />
+            )}
+            {descriptiveEnabled && (
+              <Route path={DESCRIPTIVE_PATH} element={<VivaSenseAuthGuard><DescriptiveStatisticsAnalysis /></VivaSenseAuthGuard>} />
             )}
             {/* V3 is now the default /workspace overview; keep this path as a
                 redirect so existing /workspace-v2 links/bookmarks still work. */}
