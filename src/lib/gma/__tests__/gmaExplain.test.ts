@@ -53,6 +53,28 @@ describe("Ask VivaSense — generation mean analysis", () => {
     for (const lines of Object.values(g.interpretation ?? {})) expect(findForbiddenClaims(lines.join(" "))).toEqual([]);
   });
 
+  it("follows the Holm family convention: unadjusted-only significance is not a collective departure", () => {
+    const g = JSON.parse(JSON.stringify(result.results[0])) as GmaGroupResult;
+    for (const t of g.scaling_tests!.tests) { t.significant_holm = false; t.significant_family = false; }
+    g.scaling_tests!.tests[0].significant = true;
+    const text = explainGmaResult(g, 0.05).paragraphs[0];
+    expect(text).toContain("none remains significant after Holm adjustment");
+    expect(text).toContain("does not show that epistasis is absent");
+    expect(findForbiddenClaims(text)).toEqual([]);
+  });
+
+  it("states the convention when the user selects no multiplicity adjustment", () => {
+    const g = JSON.parse(JSON.stringify(result.results[0])) as GmaGroupResult;
+    g.scaling_tests!.multiplicity = { ...(g.scaling_tests!.multiplicity ?? {}), method: "none" } as never;
+    for (const t of g.scaling_tests!.tests) t.significant_family = t.significant;
+    expect(explainGmaResult(g, 0.05).paragraphs[0]).toContain("without multiplicity adjustment (user-selected)");
+  });
+
+  it("flags descriptions of estimate/SE values as standardised effect sizes", () => {
+    expect(findForbiddenClaims("The heatmap shows standardised effect sizes.")).toHaveLength(1);
+    expect(findForbiddenClaims("Selection will be effective for this trait.")).toHaveLength(1);
+  });
+
   it("does not explain inference for descriptive-only groups", () => {
     const e = explainGmaResult({ cross: "C1", environment: null, trait: "Y", status: "descriptive_only", message: "No variances." }, 0.05);
     expect(e.paragraphs).toEqual(["No variances."]);

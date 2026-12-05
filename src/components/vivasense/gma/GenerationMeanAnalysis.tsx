@@ -63,6 +63,10 @@ export function GenerationMeanAnalysis() {
   const [labels, setLabels] = useState<Record<string, string>>({});
   const [bcConfirmed, setBcConfirmed] = useState(false);
   const [assumptionsAck, setAssumptionsAck] = useState(false);
+  const [uncertaintySource, setUncertaintySource] = useState<"per_generation_sample" | "design_adjusted" | null>(null);
+  const [independenceConfirmed, setIndependenceConfirmed] = useState(false);
+  const [unitsConfirmed, setUnitsConfirmed] = useState(false);
+  const [multiplicity, setMultiplicity] = useState<"holm" | "none">("holm");
   const [validation, setValidation] = useState<GmaValidationResponse | null>(null);
   const [alpha, setAlpha] = useState<0.01 | 0.05 | 0.1>(0.05);
   const [reference, setReference] = useState<"welch_satterthwaite" | "normal">("welch_satterthwaite");
@@ -80,6 +84,7 @@ export function GenerationMeanAnalysis() {
     setRecords(rows); setSource(label); setResult(null); setValidation(null); setError(null);
     const s = suggestMapping(Object.keys(rows[0] ?? {}));
     setMode(s.mode); setMapping(s.mapping); setTraits(s.traits); setUncertainty(s.uncertainty);
+    setUncertaintySource(null); setIndependenceConfirmed(false); setUnitsConfirmed(false);
     setStep(1);
   };
 
@@ -99,6 +104,7 @@ export function GenerationMeanAnalysis() {
       const ex = await getGmaExample(id);
       loadRecords(ex.records, `${ex.title} — ${ex.disclaimer}`);
       setMode(ex.mode); setMapping(ex.mapping); setTraits(ex.traits ?? []); setUncertainty(ex.uncertainty_type ?? null);
+      setUncertaintySource(ex.uncertainty_source ?? null);
     } catch (e) { setError(gmaErrorMessage(e)); } finally { setBusy(false); }
   };
 
@@ -106,6 +112,10 @@ export function GenerationMeanAnalysis() {
     mode, records, mapping, traits, uncertainty_type: mode === "summary" ? uncertainty : null,
     generation_labels: labels, backcross_definitions_confirmed: bcConfirmed, crosses,
     alpha, confidence_level: 0.95, inference_reference: reference,
+    scale_multiplicity: multiplicity,
+    uncertainty_source: mode === "summary" ? uncertaintySource : null,
+    design_independence_confirmed: mode === "summary" && uncertaintySource === "design_adjusted" ? independenceConfirmed : false,
+    rows_are_independent_units_confirmed: mode === "raw" && !mapping.experimental_unit ? unitsConfirmed : false,
     trait_direction: direction, reduced_models: reduced,
   });
 
@@ -126,8 +136,8 @@ export function GenerationMeanAnalysis() {
   const traitList = mode === "raw" ? traits : Array.from(new Set((validation?.structure ?? []).map((s) => s.trait)));
   const crossList = Array.from(new Set((validation?.structure ?? []).map((s) => s.cross)));
   const mappingComplete = mode === "raw"
-    ? !!mapping.generation && traits.length > 0
-    : !!mapping.generation && !!mapping.mean && !!mapping.trait && !!uncertainty && (uncertainty === "none" || !!mapping.uncertainty);
+    ? !!mapping.generation && traits.length > 0 && (!!mapping.experimental_unit || unitsConfirmed)
+    : !!mapping.generation && !!mapping.mean && !!mapping.trait && !!uncertainty && (uncertainty === "none" || !!mapping.uncertainty) && !!uncertaintySource;
 
   return (
     <div className="space-y-5" data-testid="gma-module">
@@ -209,6 +219,12 @@ export function GenerationMeanAnalysis() {
                   ))}
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">Rows sharing an experimental-unit ID (e.g. plants within a plot) are averaged and counted once. A replication/block column with several levels is refused in v1.0: enter design-adjusted means in Mode B instead.</p>
+                {!mapping.experimental_unit && (
+                  <label className="mt-2 flex items-start gap-2" data-testid="gma-units-confirm">
+                    <Checkbox checked={unitsConfirmed} onCheckedChange={(v) => setUnitsConfirmed(!!v)} aria-label="Confirm rows are independent experimental units" />
+                    <span>No experimental-unit column is mapped. I confirm that each row is an independent experimental unit (not a sub-sampled plant within a plot or pot). If plants were sub-sampled, map the unit column instead; otherwise the analysis will not proceed.</span>
+                  </label>
+                )}
               </div>
             ) : (
               <div className="max-w-sm space-y-1">
@@ -225,6 +241,26 @@ export function GenerationMeanAnalysis() {
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">Variance of the mean = s²/N for independent observations. A standard error or variance of the mean is never divided by N again.</p>
+              </div>
+            )}
+            {mode === "summary" && (
+              <div className="max-w-xl space-y-2">
+                <Label>Where do the uncertainty values come from? *</Label>
+                <Select value={uncertaintySource ?? NONE} onValueChange={(v) => { setUncertaintySource(v === NONE ? null : (v as "per_generation_sample" | "design_adjusted")); setIndependenceConfirmed(false); }}>
+                  <SelectTrigger aria-label="Uncertainty source"><SelectValue placeholder="Select" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE}>— choose —</SelectItem>
+                    <SelectItem value="per_generation_sample">Per-generation sample statistics (independent plants or units of each generation)</SelectItem>
+                    <SelectItem value="design_adjusted">Design-adjusted means and standard errors (e.g. from a blocked or replicated trial)</SelectItem>
+                  </SelectContent>
+                </Select>
+                {uncertaintySource === "design_adjusted" && (<>
+                  <p className="text-xs text-muted-foreground">Design-adjusted means require standard errors (or variances of the mean) and the residual degrees of freedom from the fitted model; degrees of freedom are never derived from N. Adjusted means from one model are usually correlated. VivaSense v1.0 does not accept a covariance matrix through this form, so independence is not assumed: without your confirmation only descriptive results are reported.</p>
+                  <label className="flex items-start gap-2" data-testid="gma-independence-confirm">
+                    <Checkbox checked={independenceConfirmed} onCheckedChange={(v) => setIndependenceConfirmed(!!v)} aria-label="Confirm design-adjusted means are independent" />
+                    <span>I confirm that treating these adjusted generation means as independent is justified for my design (for example, generations were not compared within a common model, or the covariances are negligible). This is recorded in the results.</span>
+                  </label>
+                </>)}
               </div>
             )}
             <div className="flex gap-2">
@@ -323,6 +359,17 @@ export function GenerationMeanAnalysis() {
                     <SelectItem value="normal">Asymptotic normal (variances treated as known)</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+              <div className="space-y-1">
+                <Label>Multiplicity convention for the four scaling tests</Label>
+                <Select value={multiplicity} onValueChange={(v) => setMultiplicity(v as "holm" | "none")}>
+                  <SelectTrigger aria-label="Multiplicity convention"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="holm">Holm adjustment within the four scales (default)</SelectItem>
+                    <SelectItem value="none">No adjustment (unadjusted conclusions)</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">Unadjusted and Holm-adjusted p-values are always both reported. Holm controls error only within the four scales of one cross × trait × environment, not across traits, crosses or environments.</p>
               </div>
             </div>
             {crossList.length > 1 && (

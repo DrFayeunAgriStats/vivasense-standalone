@@ -18,8 +18,8 @@
  },
  "status": "ok",
  "analysis_metadata": {
-  "generated_at": "FIXTURE",
-  "input_fingerprint_sha256": "254a557417e36b9f5bb70645c6ae02f0b0804a2ab4ff7951297db1c4aa113c0c",
+  "generated_at": "2026-12-05T04:13:23.383705+00:00",
+  "input_fingerprint_sha256": "a710f2427f2aa2a7955925b2f9fdfb3fd4d78af674f680cae5bed2b306054fdc",
   "engine": "vivasense_gma.R",
   "engine_version": "1.0.0",
   "r_version": "R version 4.3.3 (2024-02-29)",
@@ -33,6 +33,11 @@
     "Yield": "higher"
    },
    "reduced_models": [],
+   "scale_multiplicity": "holm",
+   "uncertainty_source": "per_generation_sample",
+   "design_independence_confirmed": false,
+   "rows_are_independent_units_confirmed": false,
+   "experimental_small_sample": false,
    "generation_labels": {
     "BC1": "BC1",
     "BC2": "BC2",
@@ -183,6 +188,8 @@
     "se": "se^2",
     "var_mean": "as supplied"
    },
+   "multiplicity": "Holm (default) within the family of the available individual scales of one cross x trait x environment analysis; unadjusted and Holm-adjusted p-values are both reported. Not adjusted across traits, crosses, environments or between the scales and the joint test.",
+   "experimental_joint_small_sample": "EXPERIMENTAL (flag VIVASENSE_GMA_EXPERIMENTAL_JOINT): Welch-James approximation Q/c ~ F(q, q(q+2)/(3A)), A = sum (1 - H_gg)^2 / df_g, c = q + 2A - 6A/(q+2); parametric bootstrap p = (1 + #{Q* >= Q}) / (B + 1). Independent generation means with per-generation variance df only; never used for interpretation.",
    "heterosis": {
     "MP": "(P1 + P2) / 2",
     "MPH_percent": "100 (F1 - MP) / MP",
@@ -190,12 +197,12 @@
     "ID_percent": "100 (F1 - F2) / F1"
    }
   },
-  "uncertainty_convention": "Generation means are treated as independent with variance equal to the variance of the mean, unless a full, positive-definite covariance matrix is supplied. Scaling tests, heterosis differences and genetic-effect estimates are linear contrasts of generation means. When every contributing generation variance was estimated from independent observations with known degrees of freedom, a Welch-Satterthwaite t approximation is used; otherwise inference is asymptotic normal with the covariance treated as known. Model fits are generalised least squares with the covariance treated as known; parameter covariances are not rescaled by the residual mean square. The joint scaling statistic is referred to a chi-square distribution and is approximate when variances are estimated. For non-saturated models the Welch df ignore the estimation of the GLS weights.",
+  "uncertainty_convention": "Generation means are treated as independent with variance equal to the variance of the mean, unless a full, positive-definite covariance matrix is supplied. Scaling tests, heterosis differences and genetic-effect estimates are linear contrasts of generation means. When every contributing generation variance was estimated from independent observations with known degrees of freedom, a Welch-Satterthwaite t approximation is used; otherwise inference is asymptotic normal with the covariance treated as known. Model fits are generalised least squares with the covariance treated as known; parameter covariances are not rescaled by the residual mean square. The joint scaling statistic is referred to a chi-square distribution and is approximate when variances are estimated. For non-saturated models the Welch df ignore the estimation of the GLS weights. Variance provenance is recorded for every group: raw data (per-generation sample variances, df = n - 1); summary per-generation sample statistics (df = N - 1 unless supplied); or design-adjusted summaries, for which df are never derived from N and independence is not assumed merely because no covariance matrix was supplied (without a covariance matrix the user must confirm independence, otherwise inference is disabled for the group).",
   "assumptions": [
    "The two parents are substantially homozygous (inbred) lines.",
    "Generations and backcrosses were correctly derived: BC1 = F1 x P1 and BC2 = F1 x P2.",
    "Mendelian segregation with no selection, gametic or zygotic, in segregating generations.",
-   "No linkage between interacting loci (the coefficients assume independent assortment).",
+   "No linkage between interacting loci (the coefficients assume independent assortment; with recombination fraction r < 1/2 the F2 and backcross coefficients of [i], [j] and [l] change and m is no longer the F-infinity mean).",
    "Interactions are at most digenic; higher-order epistasis is absorbed into the estimated effects.",
    "All generations were grown in comparable conditions (same environment, time and management).",
    "Observations are independent experimental units, or the supplied covariance correctly models dependence.",
@@ -207,7 +214,8 @@
    "Estimates are aggregate (summed, signed) effects: cancellation among loci (gene dispersion) can make real effects appear small or non-significant.",
    "Generation mean analysis does not identify the number of genes, specific loci or molecular pathways.",
    "The six-parameter model is saturated with six generations: residual df = 0, a perfect fit is algebraic and is not evidence of model adequacy.",
-   "Epistasis classification (duplicate/complementary) is a conventional interpretation of [h] and [l], not a mechanism.",
+   "Epistasis classification (duplicate/complementary) is a conventional interpretation of the signs of [h] and [l] in this parameterisation, not a mechanism; the rule is parameterisation dependent (F2-origin dominance = [h] + [l]).",
+   "The classical joint scaling test is liberal (rejects too often) when generation sizes are small or unequal, because the chi-square reference ignores estimation of the generation variances; small-sample calibrations are under evaluation (experimental).",
    "Non-significance never proves that an effect is absent; it may reflect limited precision.",
    "Mean-based genetic effects are not variance components and do not by themselves give heritability or predicted response to selection.",
    "Reduced epistatic models are exploratory; choosing a model because its p-value exceeds 0.05 is data-driven model selection, not confirmatory inference.",
@@ -222,7 +230,9 @@
    "Cavalli, L.L. (1952). An analysis of linkage in quantitative inheritance. In: Reeve, E.C.R. & Waddington, C.H. (eds), Quantitative Inheritance, pp. 135-144. HMSO, London.",
    "Kearsey, M.J. & Pooni, H.S. (1996). The Genetical Analysis of Quantitative Traits. Chapman & Hall, London.",
    "Satterthwaite, F.E. (1946). An approximate distribution of estimates of variance components. Biometrics Bulletin 2(6): 110-114.",
-   "Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6(2): 65-70."
+   "Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6(2): 65-70.",
+   "Welch, B.L. (1951). On the comparison of several mean values: an alternative approach. Biometrika 38: 330-336.",
+   "Johansen, S. (1980). The Welch-James approximation to the distribution of the residual sum of squares in a weighted linear regression. Biometrika 67(1): 85-92. doi:10.1093/biomet/67.1.85"
   ]
  },
  "structure": [
@@ -267,7 +277,22 @@
      "uncertainty_available": true,
      "df": 49.0
     }
-   ]
+   ],
+   "uncertainty_provenance": {
+    "source": "summary_per_generation",
+    "declared_uncertainty_type": "variance",
+    "covariance_supplied": false,
+    "independence_basis": "per-generation samples of separate units",
+    "uncertainty_status": "estimated",
+    "df_source": {
+     "P1": "n_minus_1_per_generation",
+     "P2": "n_minus_1_per_generation",
+     "F1": "n_minus_1_per_generation",
+     "F2": "n_minus_1_per_generation",
+     "BC1": "n_minus_1_per_generation",
+     "BC2": "n_minus_1_per_generation"
+    }
+   }
   }
  ],
  "issues": [],
@@ -397,7 +422,8 @@
    "uncertainty": {
     "full_covariance_supplied": false,
     "inferential_available": true,
-    "reference": "welch_satterthwaite"
+    "reference": "welch_satterthwaite",
+    "variance_provenance": "summary_per_generation"
    },
    "scaling_tests": {
     "tests": [
@@ -415,7 +441,8 @@
       "significant": false,
       "reference_distribution": "Welch-Satterthwaite t (approximate)",
       "p_value_holm": 1,
-      "significant_holm": false
+      "significant_holm": false,
+      "significant_family": false
      },
      {
       "scale": "B",
@@ -431,7 +458,8 @@
       "significant": true,
       "reference_distribution": "Welch-Satterthwaite t (approximate)",
       "p_value_holm": 0.0019885296872072,
-      "significant_holm": true
+      "significant_holm": true,
+      "significant_family": true
      },
      {
       "scale": "C",
@@ -447,7 +475,8 @@
       "significant": false,
       "reference_distribution": "Welch-Satterthwaite t (approximate)",
       "p_value_holm": 1,
-      "significant_holm": false
+      "significant_holm": false,
+      "significant_family": false
      },
      {
       "scale": "D",
@@ -463,10 +492,20 @@
       "significant": false,
       "reference_distribution": "Welch-Satterthwaite t (approximate)",
       "p_value_holm": 1,
-      "significant_holm": false
+      "significant_holm": false,
+      "significant_family": false
      }
     ],
     "holm_family": "A, B, C, D (available scales only)",
+    "multiplicity": {
+     "method": "holm",
+     "family": "The available individual scales (A, B, C, D) within this single cross x trait x environment analysis",
+     "family_size": 4,
+     "default": "holm",
+     "collective_significance_field": "significant_family",
+     "note": "Holm adjustment controls the family-wise error rate only within this family of scales. It does not control multiplicity across traits, crosses or environments, nor across the joint scaling test and the scales. Unadjusted p-values are reported for each individual scale."
+    },
+    "any_significant_family": true,
     "dependency": {
      "identity": "C = A + B + 2D",
      "discrepancy": 0,
@@ -935,12 +974,13 @@
    "status": "ok",
    "interpretation": {
     "scaling_tests": [
-     "Scale A = 1.000 (SE 2.354, p = 0.672, Holm-adjusted p = 1.000).",
-     "Scale B = -8.000 (SE 2.205, p < 0.001, Holm-adjusted p = 0.002).",
-     "Scale C = -3.000 (SE 4.313, p = 0.488, Holm-adjusted p = 1.000).",
-     "Scale D = 2.000 (SE 2.280, p = 0.382, Holm-adjusted p = 1.000).",
-     "Scale(s) B differ significantly from zero at alpha = 0.05 (unadjusted; B after Holm adjustment). This is evidence of departure from the additive-dominance model under the assumed genetic and statistical framework. Departures can arise from epistasis, but also from linkage, maternal effects, scale effects, environmental differences among generations or misclassified generations.",
-     "The four scales are linearly dependent (C = A + B + 2D) and are not combined into a naive joint test."
+     "Scale A = 1.000 (SE 2.354; individual p = 0.672; Holm-adjusted p = 1.000).",
+     "Scale B = -8.000 (SE 2.205; individual p < 0.001; Holm-adjusted p = 0.002).",
+     "Scale C = -3.000 (SE 4.313; individual p = 0.488; Holm-adjusted p = 1.000).",
+     "Scale D = 2.000 (SE 2.280; individual p = 0.382; Holm-adjusted p = 1.000).",
+     "Collectively (Holm adjustment within the family of the 4 scales of this analysis, alpha = 0.05), scale(s) B remain significant. This is evidence of departure from the additive-dominance model under the assumed genetic and statistical framework. Departures can arise from epistasis, but also from linkage, maternal effects, scale effects, environmental differences among generations or misclassified generations.",
+     "Holm adjustment controls the family-wise error only within the four scales of this cross x trait x environment analysis; it does not control error across traits, crosses or environments.",
+     "The four scales are linearly dependent (C = A + B + 2D) and are not combined into a naive joint test; the joint scaling test below is a separate procedure."
     ],
     "model_adequacy": [
      "Joint scaling test (Cavalli): chi-square = 14.315 on 3 df, p = 0.003 (approximate when generation variances are estimated).",
@@ -959,7 +999,9 @@
      "additive x additive [i]: -4.000 (SE 4.561; 95% CI -12.999 to 4.999; p = 0.382).",
      "additive x dominance [j]: 9.000 (SE 2.933; 95% CI 3.197 to 14.803; p = 0.003).",
      "dominance x dominance [l]: 11.000 (SE 6.885; 95% CI -2.575 to 24.575; p = 0.112).",
-     "Non-significant effects (dominance [h], additive x additive [i], dominance x dominance [l]) are not shown to be absent; aggregate effects of opposite sign at different loci can cancel."
+     "Six-parameter effect p-values are individual (unadjusted) tests.",
+     "Non-significant effects (dominance [h], additive x additive [i], dominance x dominance [l]) are not shown to be absent; aggregate effects of opposite sign at different loci can cancel.",
+     "These are net (aggregate) effects on generation means in the Mather & Jinks F-infinity parameterisation. They are not genetic variance components and do not estimate additive genetic variance, heritability or response to selection."
     ],
     "epistasis": [
      "Epistasis type could not be reliably classified.",
@@ -969,10 +1011,12 @@
      "F1 - mid-parent = 22.500 (p < 0.001); mid-parent heterosis = 60.00%.",
      "F1 - better parent (P1) = 15.000 (p < 0.001, conditional on choosing the better parent from the data); better-parent heterosis = 33.33%.",
      "F1 - F2 = 12.000 (p < 0.001); inbreeding depression = 20.00%.",
+     "Higher values were declared desirable for this trait, so a positive F1 - parent difference is favourable.",
      "Observed heterosis is a property of these generation means; it is not the same quantity as the dominance effect [h]."
     ],
     "breeding_context": [
-     "Possible implications are conditional and require independent confirmation: significant additive effects suggest that selection could be effective, but response to selection also depends on genetic variance, heritability, selection intensity and environment, which generation means do not estimate. Significant dominance or dominance-type epistasis is consistent with heterosis being exploitable but does not by itself require hybrid breeding. Duplicate-type epistasis, where classified, may reduce the expression of heterosis and is often taken to favour delaying selection to later generations; this is a convention, not a guarantee.",
+     "Any breeding implication is conditional and needs independent confirmation. Generation-mean effects describe net differences between generations; they do not estimate the genetic variances on which response to selection depends. A significant [d] shows that the parents differ in net additive effects in this cross, but it neither guarantees nor is required for response to selection, which depends on additive genetic variance, heritability, selection intensity and environment.",
+     "Significant dominance-type effects are consistent with heterosis that might be exploited, but they do not by themselves determine whether hybrid or line breeding is preferable; that depends on economic, biological and practical factors outside this analysis. A duplicate- or complementary-type classification, where made, describes the relative signs of aggregate [h] and [l] and does not by itself determine a breeding method or the timing of selection.",
      "Statistical significance alone does not establish biological or agronomic importance; consider effect sizes in the units of the trait."
     ]
    },

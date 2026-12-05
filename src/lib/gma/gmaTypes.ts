@@ -32,6 +32,12 @@ export interface GmaRequest {
   inference_reference: "welch_satterthwaite" | "normal";
   trait_direction: Record<string, GmaDirection>;
   reduced_models: string[][];
+  /** Collective interpretation convention for the four scales of one analysis (Holm by default). */
+  scale_multiplicity: "holm" | "none";
+  /** Summary mode: per-generation sample statistics or design-adjusted (model-based) values. */
+  uncertainty_source?: "per_generation_sample" | "design_adjusted" | null;
+  design_independence_confirmed: boolean;
+  rows_are_independent_units_confirmed: boolean;
 }
 
 export interface GmaIssue {
@@ -90,6 +96,16 @@ export interface GmaScaleTest extends Partial<GmaContrast> {
   definition?: string;
   p_value_holm?: number;
   significant_holm?: boolean;
+  /** Significance used for the collective interpretation under the selected multiplicity policy. */
+  significant_family?: boolean;
+}
+
+export interface GmaMultiplicityPolicy {
+  method: "holm" | "none";
+  family: string;
+  family_size: number;
+  default: "holm";
+  note: string;
 }
 
 export interface GmaEstimate extends GmaContrast { parameter: "m" | "d" | "h" | "i" | "j" | "l"; }
@@ -162,7 +178,12 @@ export interface GmaGroupResult {
   status: "ok" | "descriptive_only" | "failed";
   message?: string;
   descriptives?: GmaDescriptive[];
-  scaling_tests?: { tests: GmaScaleTest[]; dependency?: { identity: string; discrepancy: number; note: string } | null };
+  scaling_tests?: {
+    tests: GmaScaleTest[];
+    multiplicity?: GmaMultiplicityPolicy;
+    any_significant_family?: boolean;
+    dependency?: { identity: string; discrepancy: number; note: string } | null;
+  };
   additive_dominance?: GmaModelFit;
   joint_scaling_test?: GmaGoodnessOfFit;
   six_parameter?: GmaModelFit;
@@ -214,5 +235,6 @@ export interface GmaExample extends GmaExampleSummary {
   mapping: GmaMapping;
   traits?: string[];
   uncertainty_type?: GmaUncertainty;
+  uncertainty_source?: "per_generation_sample" | "design_adjusted";
   disclaimer: string;
 }

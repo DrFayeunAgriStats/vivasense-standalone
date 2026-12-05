@@ -40,11 +40,11 @@ function ChartCard({ title, note, children, file }: { title: string; note: strin
   );
 }
 
-function EstimatesTable({ estimates, caption }: { estimates: GmaEstimate[]; caption: string }) {
+function EstimatesTable({ estimates, caption, confPct }: { estimates: GmaEstimate[]; caption: string; confPct: number }) {
   return (
     <Table>
       <TableHeader><TableRow>
-        {["Effect", "Estimate", "SE", "Statistic", "df", "p", "95% CI", "Significant"].map((h) => <TableHead key={h}>{h}</TableHead>)}
+        {["Effect", "Estimate", "SE", "Statistic", "df", "p (unadjusted)", `${confPct}% CI`, "Significant (unadjusted)"].map((h) => <TableHead key={h}>{h}</TableHead>)}
       </TableRow></TableHeader>
       <TableBody>
         {estimates.map((e) => (
@@ -99,6 +99,8 @@ export function GmaResults({ result, alpha }: { result: GmaResponse; alpha: numb
   const g = groups.find((r) => groupKey(r) === selected) ?? groups[0];
   const explanation = useMemo(() => explainGmaResult(g, alpha), [g, alpha]);
   const ok = g.status === "ok";
+  const opts = (result.analysis_metadata?.options ?? {}) as { confidence_level?: number };
+  const confPct = Math.round((opts.confidence_level ?? 0.95) * 100);
 
   const doExport = async (format: GmaExportFormat) => {
     setExporting(format);
@@ -147,7 +149,8 @@ export function GmaResults({ result, alpha }: { result: GmaResponse; alpha: numb
           {g.message && <p className="text-sm text-amber-700">{g.message}</p>}
           {ok && (
             <ul className="list-disc space-y-1 pl-5 text-sm">
-              <li>Scales significant (unadjusted): {(g.scaling_tests?.tests ?? []).filter((t) => t.significant).map((t) => t.scale).join(", ") || "none"}</li>
+              <li>Scales significant after Holm adjustment (family of four scales, α = {alpha}): {(g.scaling_tests?.tests ?? []).filter((t) => t.available && (t.significant_family ?? t.significant_holm)).map((t) => t.scale).join(", ") || "none"}</li>
+              <li>Scales significant individually (unadjusted): {(g.scaling_tests?.tests ?? []).filter((t) => t.available && t.significant).map((t) => t.scale).join(", ") || "none"}</li>
               <li>Joint scaling test: {g.joint_scaling_test?.available ? `χ² = ${fmt(g.joint_scaling_test.statistic)}, df = ${g.joint_scaling_test.df}, p = ${pfmt(g.joint_scaling_test.p_value)}` : g.joint_scaling_test?.reason}</li>
               <li>{g.epistasis_type?.message}</li>
             </ul>
@@ -163,7 +166,7 @@ export function GmaResults({ result, alpha }: { result: GmaResponse; alpha: numb
         <TabsContent value="generation">
           <Table>
             <TableHeader><TableRow>
-              {["Generation", "N", "Mean", "Variance", "SD", "SE", "Min", "Median", "Max", "CV%", "95% CI"].map((h) => <TableHead key={h}>{h}</TableHead>)}
+              {["Generation", "N", "Mean", "Variance", "SD", "SE", "Min", "Median", "Max", "CV%", `${confPct}% CI`].map((h) => <TableHead key={h}>{h}</TableHead>)}
             </TableRow></TableHeader>
             <TableBody>{(g.descriptives ?? []).map((d) => (
               <TableRow key={d.generation}>
@@ -183,7 +186,7 @@ export function GmaResults({ result, alpha }: { result: GmaResponse; alpha: numb
             <>
               <Table>
                 <TableHeader><TableRow>
-                  {["Scale", "Definition", "Estimate", "SE", "Statistic", "df", "p", "p (Holm)", "95% CI"].map((h) => <TableHead key={h}>{h}</TableHead>)}
+                  {["Scale", "Definition", "Estimate", "SE", "Statistic", "df", "p (unadjusted)", "p (Holm)", "Significant (Holm)", `${confPct}% CI`].map((h) => <TableHead key={h}>{h}</TableHead>)}
                 </TableRow></TableHeader>
                 <TableBody>{(g.scaling_tests?.tests ?? []).map((t) => (
                   <TableRow key={t.scale}>
@@ -192,8 +195,8 @@ export function GmaResults({ result, alpha }: { result: GmaResponse; alpha: numb
                       <TableCell className="text-xs">{t.definition}</TableCell><TableCell>{fmt(t.estimate)}</TableCell>
                       <TableCell>{fmt(t.se)}</TableCell><TableCell>{fmt(t.statistic)}</TableCell>
                       <TableCell>{t.df == null ? "—" : fmt(t.df, 1)}</TableCell><TableCell>{pfmt(t.p_value)}</TableCell>
-                      <TableCell>{pfmt(t.p_value_holm)}</TableCell><TableCell>{fmt(t.ci_lower)} to {fmt(t.ci_upper)}</TableCell>
-                    </>) : <TableCell colSpan={8} className="text-muted-foreground">{t.reason}</TableCell>}
+                      <TableCell>{pfmt(t.p_value_holm)}</TableCell><TableCell>{t.significant_holm ? "Yes" : "No"}</TableCell><TableCell>{fmt(t.ci_lower)} to {fmt(t.ci_upper)}</TableCell>
+                    </>) : <TableCell colSpan={9} className="text-muted-foreground">{t.reason}</TableCell>}
                   </TableRow>))}
                 </TableBody>
               </Table>
@@ -206,17 +209,17 @@ export function GmaResults({ result, alpha }: { result: GmaResponse; alpha: numb
 
         <TabsContent value="genetic" className="space-y-4">
           {g.additive_dominance?.status === "ok" && g.additive_dominance.estimates && (
-            <EstimatesTable estimates={g.additive_dominance.estimates} caption="Three-parameter additive–dominance model (weighted least squares)." />
+            <EstimatesTable confPct={confPct} estimates={g.additive_dominance.estimates} caption="Three-parameter additive–dominance model (weighted least squares)." />
           )}
           {g.six_parameter?.status === "ok" && g.six_parameter.estimates ? (
-            <EstimatesTable estimates={g.six_parameter.estimates}
+            <EstimatesTable confPct={confPct} estimates={g.six_parameter.estimates}
               caption="Six-parameter model. Saturated: residual df = 0; the exact fit is algebraic and is not evidence of adequacy. Uncertainty comes from the generation-mean variances." />
           ) : <p className="text-sm text-muted-foreground">Six-parameter model: {g.six_parameter?.reason}</p>}
           {(g.reduced_models ?? []).map((m) => (
             <div key={m.model}>
               <Badge variant="outline">Exploratory — not confirmatory</Badge>
               {m.status === "ok" && m.estimates ? (
-                <EstimatesTable estimates={m.estimates} caption={`Reduced model (${m.model}); residual df ${m.residual_df}${m.goodness_of_fit?.available ? `, χ² = ${fmt(m.goodness_of_fit.statistic)}, p = ${pfmt(m.goodness_of_fit.p_value)}` : ""}. Do not select a model solely because its p-value exceeds 0.05.`} />
+                <EstimatesTable confPct={confPct} estimates={m.estimates} caption={`Reduced model (${m.model}); residual df ${m.residual_df}${m.goodness_of_fit?.available ? `, χ² = ${fmt(m.goodness_of_fit.statistic)}, p = ${pfmt(m.goodness_of_fit.p_value)}` : ""}. Do not select a model solely because its p-value exceeds 0.05.`} />
               ) : <p className="text-sm">{m.model}: {m.reason}</p>}
             </div>
           ))}
@@ -232,7 +235,7 @@ export function GmaResults({ result, alpha }: { result: GmaResponse; alpha: numb
           ) : <p className="text-sm">{g.joint_scaling_test?.reason ?? "Unavailable."}</p>}
           {g.additive_dominance?.observed_expected && (
             <Table>
-              <TableHeader><TableRow>{["Generation", "Observed", "Expected (m, d, h)", "Residual", "Standardised residual"].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
+              <TableHeader><TableRow>{["Generation", "Observed", "Expected (m, d, h)", "Residual", "Residual / SE"].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
               <TableBody>{g.additive_dominance.observed_expected.map((o) => (
                 <TableRow key={o.generation}><TableCell>{o.generation}</TableCell><TableCell>{fmt(o.observed)}</TableCell>
                   <TableCell>{fmt(o.expected)}</TableCell><TableCell>{fmt(o.residual)}</TableCell><TableCell>{fmt(o.standardised_residual)}</TableCell></TableRow>))}
@@ -317,10 +320,12 @@ export function GmaResults({ result, alpha }: { result: GmaResponse; alpha: numb
           </ChartCard>
           <Card className="lg:col-span-2">
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">Standardised genetic effects across crosses and traits</CardTitle>
+              <CardTitle className="text-base">Genetic effect test statistics (estimate/SE)</CardTitle>
               <p className="text-xs text-muted-foreground">
-                Cells show z = estimate / SE (unitless) so traits in different units are not compared on raw effects. Blue positive,
-                orange negative; strong shading and * mark significance at α = {alpha}. z reflects precision as well as magnitude.
+                Cells show the test statistic estimate / SE for each six-parameter effect (individual, unadjusted tests). Blue positive,
+                orange negative; strong shading and * mark p &lt; α = {alpha}. These are test statistics, not standardised biological
+                effect sizes: they depend on sample size and precision as well as on magnitude, so they are not comparable measures of
+                effect size across traits, crosses or experiments.
               </p>
             </CardHeader>
             <CardContent className="overflow-x-auto">

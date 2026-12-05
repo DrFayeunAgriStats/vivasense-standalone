@@ -36,10 +36,43 @@ describe("GmaResults", () => {
     expect(bc2?.textContent).toBe("BC21-0.50.50.25-0.250.25");
   });
 
-  it("labels the heatmap as standardised and unitless", async () => {
+  it("names the heatmap as test statistics, not standardised biological effect sizes", async () => {
     render(<GmaResults result={result} alpha={0.05} />);
     await userEvent.click(screen.getByRole("tab", { name: "Visualisations" }));
-    expect(screen.getByText(/z = estimate \/ SE \(unitless\)/)).toBeInTheDocument();
+    expect(screen.getByText("Genetic effect test statistics (estimate/SE)")).toBeInTheDocument();
+    expect(screen.getByText(/not standardised biological\s+effect sizes/)).toBeInTheDocument();
+    expect(screen.queryByText(/Standardised genetic effects/)).not.toBeInTheDocument();
     expect(screen.getByTestId("gma-heatmap")).toBeInTheDocument();
+  });
+
+  it("shows unadjusted and Holm family-wise scale results side by side", async () => {
+    render(<GmaResults result={result} alpha={0.05} />);
+    expect(screen.getByText(/Scales significant after Holm adjustment \(family of four scales/)).toBeInTheDocument();
+    expect(screen.getByText(/Scales significant individually \(unadjusted\)/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: "Scaling Tests" }));
+    for (const h of ["p (unadjusted)", "p (Holm)", "Significant (Holm)", "95% CI"]) {
+      expect(screen.getByRole("columnheader", { name: h })).toBeInTheDocument();
+    }
+    const tests = result.results[0].scaling_tests!.tests;
+    const rows = screen.getAllByRole("row");
+    for (const t of tests.filter((x) => x.available)) {
+      const row = rows.find((r) => r.textContent?.startsWith(t.scale));
+      expect(row?.textContent).toContain(t.significant_holm ? "Yes" : "No");
+    }
+  });
+
+  it("labels residuals as residual / SE rather than standardised", async () => {
+    render(<GmaResults result={result} alpha={0.05} />);
+    await userEvent.click(screen.getByRole("tab", { name: "Model Adequacy" }));
+    expect(screen.queryByText("Standardised residual")).not.toBeInTheDocument();
+  });
+
+  it("uses the selected confidence level in CI column labels", async () => {
+    const r90 = JSON.parse(JSON.stringify(result));
+    r90.analysis_metadata.options.confidence_level = 0.9;
+    render(<GmaResults result={r90} alpha={0.05} />);
+    await userEvent.click(screen.getByRole("tab", { name: "Scaling Tests" }));
+    expect(screen.getByRole("columnheader", { name: "90% CI" })).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "95% CI" })).not.toBeInTheDocument();
   });
 });
