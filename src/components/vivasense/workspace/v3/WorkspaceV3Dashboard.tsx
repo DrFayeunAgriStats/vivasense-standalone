@@ -28,6 +28,8 @@ import { OnboardingModules } from "./OnboardingModules";
 import { RecentAnalysesV3 } from "./RecentAnalysesV3";
 import { WorkspaceFooterMetrics } from "./WorkspaceFooterMetrics";
 import { GeneralCorrelationCard } from "./GeneralCorrelationCard";
+import { DescriptiveStatisticsCard } from "./DescriptiveStatisticsCard";
+import { descriptiveEnabled } from "@/lib/descriptiveStatistics";
 import { persistentRcbdAnalysisRunId } from "@/services/history/persistentReport";
 
 /** Stepper stage key → the workspace action it triggers. */
@@ -141,6 +143,7 @@ export function WorkspaceV3Dashboard() {
 
       {/* Released General Correlation: available on phones and during workspace loading. */}
       <div className="mb-3.5">
+        {descriptiveEnabled && <div className="mb-3"><DescriptiveStatisticsCard /></div>}
         <GeneralCorrelationCard />
         {regressionEnabled && (
           <Button asChild variant="outline" className="mt-3 w-full sm:w-auto">

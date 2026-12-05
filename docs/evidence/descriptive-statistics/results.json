@@ -1,0 +1,166 @@
+{
+  "when": "2026-12-05T14:29:33.798Z",
+  "ui": "http://localhost:5173",
+  "results": [
+    {
+      "name": "maize preview: 23 rows × 9 columns",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "summary shows R-reference mean 4.653, SD 0.724, CV 15.565",
+      "ok": true,
+      "detail": "GrainYield_t_ha (t/ha)\t23\t20\t2\t1\t0\t4.653\t4.785\t2.720\t5.640\t0.724\t—†\n(Not computed: you have not confirmed that each row is an independent observational unit drawn from the population of interest. Rows such as subsamples, repeated measurements or plants within a plot are not independent replicates.)\n"
+    },
+    {
+      "name": "summary counts: 23 total, 20 valid, 2 missing, 1 non-numeric",
+      "ok": true,
+      "detail": "GrainYield_t_ha (t/ha)\t23\t20\t2\t1\t0\t4.653\t4.785\t2.720\t5.640\t0.724\t—†\n(Not computed: you have not confirmed that each row is an independent observational unit drawn from the population of interest. Rows such as subsamples, repeated measurements or plants within a plot are not independent replicates.)\n"
+    },
+    {
+      "name": "SE/CI not shown without independence; reason listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "scope statement present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "data quality lists the excluded non-numeric cell with its row",
+      "ok": true,
+      "detail": "Cell classification per numeric variable\nVariable\tTotal\tValid\tMissing\tNon-numeric\tNon-finite\nGrainYield_t_ha\t23\t20\t2\t1\t0\nPlantHeight_cm\t23\t23\t0\t0\t0\nDaysToSilking\t23\t23\t0\t0\t0\n\nGrainYield_t_ha: excluded cells (not converted, not imputed)\n\nRow 19: “lost” (non-numeric)\n\nPlantHeight_cm: values outside th"
+    },
+    {
+      "name": "data quality lists flagged plant height at row 8, retained",
+      "ok": true,
+      "detail": "Cell classification per numeric variable\nVariable\tTotal\tValid\tMissing\tNon-numeric\tNon-finite\nGrainYield_t_ha\t23\t20\t2\t1\t0\nPlantHeight_cm\t23\t23\t0\t0\t0\nDaysToSilking\t23\t23\t0\t0\t0\n\nGrainYield_t_ha: excluded cells (not converted, not imputed)\n\nRow 19: “lost” (non-numeric)\n\nPlantHeight_cm: values outside th"
+    },
+    {
+      "name": "grouped: V1 mean 4.392 matches R reference",
+      "ok": true,
+      "detail": "Grouped by Variety: 4 observed group(s); group sizes are unequal.\n\nSummary statistics by group\nGroup\tVariable\tN total\tN valid\tMissing\tNon-numeric\tNon-finite\tMean\tMedian\tMin\tMax\tSD\tSE\tQ1\tQ3\tCV %\tCI for mean\nV1\tGrainYield_t_ha (t/ha)\t6\t6\t0\t0\t0\t4.392\t4.370\t3.850\t4.920\t0.439\t—†\n(Not computed: you have n"
+    },
+    {
+      "name": "frequencies: StalkLodging Low count 12 with explicit denominators",
+      "ok": true,
+      "detail": "StalkLodging: 23 non-missing of 23 rows (0 missing)\nLevel\tCount\t% of non-missing\t% of all rows\nLow\t12\t52.2\t52.2\nMedium\t6\t26.1\t26.1\nHigh\t5\t21.7\t21.7\n\nnon-missing rows (n = 23) all rows including missing (n = 23) Cumulative frequencies are shown only when you declare an explicit level order and mark t"
+    },
+    {
+      "name": "cross-tab rendered with grand total 23 and no inference claim",
+      "ok": true,
+      "detail": "\t5\t23\n\n0 row(s) excluded because a label was missing. each row total (counts of Variety level among complete pairs) each column total (counts of StalkLodging level among complete pairs) all complete pairs (n = 23) No chi-square or other test of association is computed in Descriptive Statistics v1.0."
+    },
+    {
+      "name": "interpretation: raw CV qualified, no forbidden claim",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no NaN/Infinity/undefined/null on page and no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "with independence: SE 0.162 and 95% CI 4.314 to 4.992 (R reference)",
+      "ok": true,
+      "detail": "GrainYield_t_ha (t/ha)\t23\t20\t2\t1\t0\t4.653\t4.785\t2.720\t5.640\t0.724\t0.162\t4.130\t5.180\t15.565\t4.314 to 4.992"
+    },
+    {
+      "name": "graphs: histogram, boxplot, density, Q–Q, grouped boxplot, mean/CI, frequency bars",
+      "ok": true,
+      "detail": "Histogram of GrainYield_t_ha with 6 bins; counts 1, 0, 5, 3, 5, 6. | Boxplot of GrainYield_t_ha. All rows: median 4.785, quartiles 4.130 to 5.180, 0 flagged. | Gaussian kernel density estimate of GrainYield_t_ha, bandwidth 0.3580. | Normal Q–Q plot of 20 raw values of GrainYield_t_ha. | Boxplot of G"
+    },
+    {
+      "name": "xlsx export downloaded (15907 bytes, valid signature)",
+      "ok": true,
+      "detail": "\"PK\\u0003\""
+    },
+    {
+      "name": "docx export downloaded (169980 bytes, valid signature)",
+      "ok": true,
+      "detail": "\"PK\\u0003\""
+    },
+    {
+      "name": "csv export downloaded (654 bytes, valid signature)",
+      "ok": true,
+      "detail": "\"﻿\""
+    },
+    {
+      "name": "CSV export carries the result digest and the R-reference mean at full precision",
+      "ok": true,
+      "detail": "﻿# VivaSense Descriptive Statistics v1.0 — summary\r\n# Result digest: sha256:546b5180c3243aa8d148048e917b872873288f364af3a9584581a77a30dabec1\r\n# Empty cells are statistics that are unavailable; reasons"
+    },
+    {
+      "name": "Ask VivaSense quotes flagged row 8 and says values were not removed",
+      "ok": true,
+      "detail": "ative dispersion of the raw values. It is not experimental-error CV and not a measure of data quality.\n\nShapiro–Wilk on the raw values gives p = < 0.001. This describes the raw values only; it neither proves nor disproves normality and says nothing about model residuals.\n\n1 value(s) are flagged outs"
+    },
+    {
+      "name": "Ask VivaSense CV answer separates raw CV from experimental-error CV",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors (independence run)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "iris preview: 150 rows × 5 columns",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ratio scale is not pre-ticked for an uploaded file",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "iris Sepal.Length mean 5.843, SD 0.828 (R reference); CV withheld without ratio confirmation",
+      "ok": true,
+      "detail": "Sepal.Length\t150\t150\t0\t0\t0\t5.843\t5.800\t4.300\t7.900\t0.828\t—†\n(Not computed: you have not confirmed that each row is an independent observational unit drawn from the population of interest. Rows such as subsamples, repeated measurements or plants within a plot are not independent replicates.)\n\t5.100\t6"
+    },
+    {
+      "name": "no page errors (iris)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "edge cases: reasons for undefined statistics are shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "edge cases: no NaN/Infinity/undefined/null in any computed summary cell",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "edge cases: non-finite cells counted and listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors (edge cases)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: page does not overflow horizontally (tables scroll inside their container)",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "mobile: pH / temperature get no CV and say why",
+      "ok": true,
+      "detail": "h as subsamples, repeated measurements or plants within a plot are not independent replicates.\nRATIO_SCALE_NOT_CONFIRMED: Not computed: the coefficient of variation is meaningful only for a ratio-scale variable (true zero, no negative values). Confirm the ratio scale for this variable to request it."
+    },
+    {
+      "name": "no page errors (mobile)",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
