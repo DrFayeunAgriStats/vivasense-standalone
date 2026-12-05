@@ -1,0 +1,579 @@
+src/components/help/SampleDatasets.test.ts :: workshop example datasets > bioassay uses selectable categorical dose levels, not numeric response candidates	passed
+src/components/help/SampleDatasets.test.ts :: workshop example datasets > crossover MET has a distinct highest observed genotype in each environment	passed
+src/components/help/SampleDatasets.test.ts :: workshop example datasets > met has complete RCBD within every environment and no duplicate plots	passed
+src/components/help/SampleDatasets.test.ts :: workshop example datasets > met-crossover has complete RCBD within every environment and no duplicate plots	passed
+src/components/help/SampleDatasets.test.ts :: workshop example datasets > routine MET varies all response traits by environment and exports rounded numbers	passed
+src/components/layout/__tests__/Layout.navigation.test.tsx :: Workspace sidebar — General Correlation entry > does not add a link to the genetic Relationship page or hidden modules	passed
+src/components/layout/__tests__/Layout.navigation.test.tsx :: Workspace sidebar — General Correlation entry > is not marked active on other pages	passed
+src/components/layout/__tests__/Layout.navigation.test.tsx :: Workspace sidebar — General Correlation entry > labels the entry as observed-variable, non-genetic correlation	passed
+src/components/layout/__tests__/Layout.navigation.test.tsx :: Workspace sidebar — General Correlation entry > links General Correlation to /relationship-analysis/general	passed
+src/components/layout/__tests__/Layout.navigation.test.tsx :: Workspace sidebar — General Correlation entry > navigates to the General page and marks the entry active there	passed
+src/components/layout/__tests__/Layout.navigation.test.tsx :: Workspace sidebar — General Correlation entry > preserves every workspace route while using clear research-stage module labels	passed
+src/components/ui/__tests__/toaster.test.tsx :: application toast renderer > renders errors emitted through the shared useToast store	passed
+src/components/vivasense/advanced/__tests__/advancedRelease.test.tsx :: experimental banner > is shown on an opened method	passed
+src/components/vivasense/advanced/__tests__/advancedRelease.test.tsx :: experimental banner > is shown on the module grid with the exact required wording	passed
+src/components/vivasense/advanced/__tests__/advancedRelease.test.tsx :: experimental banner > makes no confirmatory, causal or selection claims in the module descriptions	passed
+src/components/vivasense/advanced/__tests__/advancedRelease.test.tsx :: module gating (fail closed) > everything is closed by default	passed
+src/components/vivasense/advanced/__tests__/advancedRelease.test.tsx :: module gating (fail closed) > only PCA and stability can be opened, each by its own flag	passed
+src/components/vivasense/advanced/__tests__/advancedRelease.test.tsx :: module gating (fail closed) > the five unreviewed methods cannot be opened by any flag, a deep link or a click	passed
+src/components/vivasense/advanced/__tests__/stabilityInterpretation.test.ts :: combined rankings > is an equal-weight mean of available ranks; unranked genotypes get null, not Infinity	passed
+src/components/vivasense/advanced/__tests__/stabilityInterpretation.test.ts :: combined rankings > wording is neutral	passed
+src/components/vivasense/advanced/__tests__/stabilityInterpretation.test.ts :: exports > legacy rows are never exported with a raw class id	passed
+src/components/vivasense/advanced/__tests__/stabilityInterpretation.test.ts :: provisional-status fail-safe > exact-fit tooltip does not append the generic 'failing to reject' note	passed
+src/components/vivasense/advanced/__tests__/stabilityInterpretation.test.ts :: provisional-status fail-safe > never shows an unqualified class for a legacy payload	passed
+src/components/vivasense/advanced/__tests__/stabilityInterpretation.test.ts :: provisional-status fail-safe > shows the exploratory label when the payload says provisional	passed
+src/components/vivasense/advanced/__tests__/stabilityInterpretation.test.ts :: withheld values are explained, not blank or zero > p cells	passed
+src/components/vivasense/crop-protection/__tests__/dynamic-factorial.test.tsx :: dynamic factorial crop-protection UI > builds up to three factors and explains the validated maximum	passed
+src/components/vivasense/crop-protection/__tests__/dynamic-factorial.test.tsx :: dynamic factorial crop-protection UI > renders every dynamic maize ANOVA source and excludes Rep	passed
+src/components/vivasense/crop-protection/__tests__/dynamic-factorial.test.tsx :: dynamic factorial crop-protection UI > renders one-factor means as a simple mean table	passed
+src/components/vivasense/crop-protection/__tests__/dynamic-factorial.test.tsx :: dynamic factorial crop-protection UI > renders three-factor interaction plots as matching facets	passed
+src/components/vivasense/crop-protection/__tests__/dynamic-factorial.test.tsx :: dynamic factorial crop-protection UI > renders three-factor means as tables faceted by the fewest-level factor	passed
+src/components/vivasense/crop-protection/__tests__/mapping.test.tsx :: Response mapping > offers Abbott correction only on mortality responses	passed
+src/components/vivasense/crop-protection/__tests__/mapping.test.tsx :: Response mapping > requires the raw/display and inference columns to be chosen, not inferred	passed
+src/components/vivasense/crop-protection/__tests__/mapping.test.tsx :: Response mapping > shows the transformation provenance note when the two scales differ	passed
+src/components/vivasense/crop-protection/__tests__/mapping.test.tsx :: Role mapping > asks for dynamic factors, Replicate and optional Control explicitly	passed
+src/components/vivasense/crop-protection/__tests__/mapping.test.tsx :: Role mapping > explains that Replicate is not a block, and offers no Block selector	passed
+src/components/vivasense/crop-protection/__tests__/mapping.test.tsx :: Role mapping > uses crop-protection vocabulary, not genetics vocabulary	passed
+src/components/vivasense/crop-protection/__tests__/mapping.test.tsx :: Workflow validation > blocks the run until a dataset is uploaded	passed
+src/components/vivasense/crop-protection/__tests__/navigation.test.tsx :: Crop Protection navigation > appears in the workspace sidebar	failed
+src/components/vivasense/crop-protection/__tests__/navigation.test.tsx :: Crop Protection navigation > deep-links straight into the bioassay workflow	passed
+src/components/vivasense/crop-protection/__tests__/navigation.test.tsx :: Crop Protection navigation > does not advertise workflows the backend cannot run yet	passed
+src/components/vivasense/crop-protection/__tests__/navigation.test.tsx :: Crop Protection navigation > offers Bioassay / Efficacy Analysis and opens it	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: ANOVA table > formats small p-values as <0.001 rather than 0.0000	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: ANOVA table > never shows Rep as an ANOVA source	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: ANOVA table > shows Treatment, Dose, Treatment × Dose and Error	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Abbott mortality > shows control mortality prominently	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Abbott mortality > shows the control as a reference rather than a corrected percentage	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Abbott mortality > warns when Abbott flooring was applied	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Co-toxicity — AL + CL -> ALCL > does not call an inconclusive positive deviation synergistic	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Co-toxicity — AL + CL -> ALCL > renders the Bliss expectation and observed mixture for dose 0.2 at 48 h	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Co-toxicity — CL + B -> CLB > keeps the repeated control at n = 3 under the declared policy	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Co-toxicity — CL + B -> CLB > renders a supported antagonism at 24 h	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Co-toxicity — CL + B -> CLB > shows Bliss as the method and never presents Sun–Johnson as active	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Data-quality warnings > puts alerts before the first inferential section	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Data-quality warnings > renders the cumulative-mortality decrease with its experimental unit	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Data-quality warnings > renders the high-control-mortality advisory without invalidating the run	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Diagnostics > reports a failed normality test as questionable, not satisfied	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Domain terminology > uses no genetics vocabulary anywhere in the results	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Interaction-first mean separation > demotes marginal means with an explicit caution	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Interaction-first mean separation > explains the Tukey letters	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Interaction-first mean separation > puts the interaction matrix before the marginal means when it is significant	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Interaction-first mean separation > renders the Treatment × Dose matrix with Tukey letters	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Interaction-first mean separation > states the inference vs display scale when they differ	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Provenance > exposes an Analysis Details panel	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Regression and correlation > does not label correlation as genotypic or phenotypic	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Regression and correlation > labels a significant increasing dose trend	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Regression and correlation > states that the control is not included as dose 0	passed
+src/components/vivasense/crop-protection/__tests__/results.test.tsx :: Study design (Dorcas fixture) > reports the factorial CRD structure the backend measured	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: client contract and helpers > descriptive CV answer distinguishes raw CV from experimental-error CV	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: client contract and helpers > explainVariable reports only payload values	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: client contract and helpers > never invents a value for an unavailable statistic	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: client contract and helpers > rejects a payload that does not match the v1.0 contract or the requested variables	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: client contract and helpers > usage analytics uses the fixed module label	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: feature flag > is disabled unless VITE_DESCRIPTIVE_STATISTICS_V1 is exactly 'true'	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: workspace > Ask VivaSense quotes this result and never claims precision or normality	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: workspace > a revoked session that cannot be refreshed signs the user out (the guard then shows sign-in)	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: workspace > an expired session is refreshed once and the request retried with the new token	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: workspace > other server errors do not touch the session	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: workspace > previews, lets the user confirm types and sends the confirmed specification	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: workspace > renders graphs from the payload, and exports with the result digest	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: workspace > sends nothing without a session and asks the user to sign in	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: workspace > shows payload values, SE and CI only with confirmed independence, and reasons otherwise	passed
+src/components/vivasense/descriptive/__tests__/DescriptiveStatisticsWorkspace.test.tsx :: workspace > surfaces backend validation errors instead of results	passed
+src/components/vivasense/descriptive/__tests__/formatParity.test.ts :: show() matches the export formatter > agrees on every fixture case	passed
+src/components/vivasense/descriptive/__tests__/formatParity.test.ts :: show() matches the export formatter > never invents a number	passed
+src/components/vivasense/descriptive/__tests__/formatParity.test.ts :: show() matches the export formatter > rounds exact ties half to even, like the exports	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: alpha > defaults to 0.05 in the panel's constant	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: alpha > sends alpha for every design	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: alpha > sends each permitted alpha exactly	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > handles an empty error safely	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > never invents a reason for an unknown code	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > recognises a bare snake_case code without brackets	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > translates [factorial_crd_missing_cells]	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > translates [factorial_factor_level_lost_to_missing_response]	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > translates [factorial_missing_structural_identifier]	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > translates [factorial_rcbd_incomplete_or_duplicated_blocks]	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > translates [factorial_rcbd_missing_block_column]	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > translates [rcbd_missing_and_duplicate_cells]	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > translates [rcbd_missing_cells]	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > translates [split_plot_incomplete_or_duplicated_subplots]	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > translates [split_plot_insufficient_blocks]	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > translates [split_plot_insufficient_sub_plot_levels]	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > translates [split_plot_insufficient_whole_plot_levels]	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > translates [split_plot_missing_structural_identifier]	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: backend structural error rendering > translates [split_plot_missing_whole_plot]	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: column requirements > CRD needs a treatment and no block	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: column requirements > Factorial CRD needs both factors and no block	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: column requirements > Factorial RCBD needs both factors and a block	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: column requirements > RCBD needs a treatment and a block	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: column requirements > Split-Plot needs block, whole-plot and subplot	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: design vocabulary > carries the required user-facing labels	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: design vocabulary > does not expose three-factor factorial as a design	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: design vocabulary > emits each governed design id from the selector	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: design vocabulary > never emits the legacy 'factorial' identifier	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: design vocabulary > offers exactly the five governed designs	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: frontend validation > blocks Factor A = Factor B	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: frontend validation > blocks a missing block for Factorial RCBD	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: frontend validation > blocks a missing block for RCBD	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: frontend validation > blocks a missing block for Split-Plot	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: frontend validation > blocks a missing required factor	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: frontend validation > blocks a missing whole-plot or subplot factor	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: frontend validation > blocks a structural column also chosen as a response	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: frontend validation > blocks treatment = block	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: frontend validation > blocks whole-plot = subplot	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: frontend validation > does NOT require a block for CRD or Factorial CRD	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: frontend validation > requires at least one response variable	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: legacy factorial handling > does NOT reinterpret stored 'factorial' as Factorial CRD	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: legacy factorial handling > does not crash on an unknown or absent stored design	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: legacy factorial handling > labels a stored 'factorial' conservatively	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: legacy factorial handling > labels governed stored designs with their full names	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: multi-environment RCBD routing — regression > keeps the environment column and nested-replication mapping in the combined request	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: multi-environment RCBD routing — regression > retains Location × Year environment construction for multi-environment RCBD	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: multi-environment RCBD routing — regression > uses durable RCBD only for single-environment RCBD	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: request construction — only the design's own roles are sent > CRD sends no block	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: request construction — only the design's own roles are sent > Factorial CRD sends NO rep_column even when a block is mapped	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: request construction — only the design's own roles are sent > Factorial RCBD requires and sends rep_column	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: request construction — only the design's own roles are sent > RCBD sends the block	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: request construction — only the design's own roles are sent > Split-Plot sends block, whole plot and subplot and no factor A/B	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: request construction — only the design's own roles are sent > activeMapping drops roles the design does not use	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: request construction — only the design's own roles are sent > never sends factor_c_column — three-factor stays outside the governed path	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: structural preview — descriptive only > counts levels and blocks from the preview rows	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: structural preview — descriptive only > never reports an inferential decision	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: structural preview — descriptive only > reports expected combinations as a complete-design count, not a verdict	failed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: structural preview — descriptive only > shows the selected alpha	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: structural preview — descriptive only > works with no preview rows and claims no counts	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesignsPreview.test.ts :: buildStructuralPreview > does not present sampled RCBD level counts as full-dataset facts	passed
+src/components/vivasense/genetics-params/__tests__/anovaDesignsPreview.test.ts :: buildStructuralPreview > shows exact counts when the preview contains the full dataset	passed
+src/components/vivasense/genetics-params/__tests__/anovaSingleEntryPoint.test.ts :: Genetics & Breeding form > no longer offers ANOVA as one of its analyses	passed
+src/components/vivasense/genetics-params/__tests__/anovaSingleEntryPoint.test.ts :: Genetics & Breeding form > still offers its own genetics analyses	passed
+src/components/vivasense/genetics-params/__tests__/anovaSingleEntryPoint.test.ts :: VivaSenseWorkspace no longer builds an ANOVA payload > directs ANOVA to the governed module instead	passed
+src/components/vivasense/genetics-params/__tests__/anovaSingleEntryPoint.test.ts :: VivaSenseWorkspace no longer builds an ANOVA payload > does not construct an analyze-upload request with module 'anova'	passed
+src/components/vivasense/genetics-params/__tests__/anovaSingleEntryPoint.test.ts :: VivaSenseWorkspace no longer builds an ANOVA payload > does not infer the design from whether a rep column is filled	passed
+src/components/vivasense/genetics-params/__tests__/anovaSingleEntryPoint.test.ts :: multi-environment RCBD dispatch guard > uses mode-aware persistence routing instead of routing every RCBD to the single-environment endpoint	passed
+src/components/vivasense/genetics-params/__tests__/anovaSingleEntryPoint.test.ts :: multi-environment RCBD dispatch guard > warns researchers that combined RCBD results are session-only	passed
+src/components/vivasense/genetics-params/__tests__/anovaSingleEntryPoint.test.ts :: the governed panel is the only ANOVA request builder > AnovaModulePanel delegates construction to buildAnovaRequest	passed
+src/components/vivasense/genetics-params/__tests__/anovaSingleEntryPoint.test.ts :: the governed panel is the only ANOVA request builder > only anovaDesigns.ts assembles design_type + column roles	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — alpha cannot mutate design-role state > builds identical role bindings at alpha 0.01	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — alpha cannot mutate design-role state > builds identical role bindings at alpha 0.05	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — alpha cannot mutate design-role state > builds identical role bindings at alpha 0.1	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — alpha cannot mutate design-role state > changes nothing but alpha across 0.05 -> 0.01 -> 0.10 -> 0.05	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — alpha cannot mutate design-role state > keeps the replication role bound across alpha changes in RCBD	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — designs without a treatment role are unaffected > factorial_crd ignores the unused treatment role entirely	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — designs without a treatment role are unaffected > factorial_rcbd ignores the unused treatment role entirely	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — designs without a treatment role are unaffected > split_plot_rcbd ignores the unused treatment role entirely	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — the resolved design context is representable before running > makes a role swap visible in the design summary before analysis runs	failed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — the resolved design context is representable before running > reports the alpha it was given (0.01) and no other design change	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — the resolved design context is representable before running > reports the alpha it was given (0.05) and no other design change	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — the resolved design context is representable before running > reports the alpha it was given (0.1) and no other design change	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — the resolved design context is representable before running > reports the replication column and its block count for RCBD	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — the resolved design context is representable before running > states the design, the mapped columns and their level counts	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — treatment and replication roles are distinct > accepts a correct CRD mapping	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — treatment and replication roles are distinct > accepts a correct RCBD mapping	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — treatment and replication roles are distinct > does not count levels to decide which column is the treatment	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — treatment and replication roles are distinct > fails visibly rather than silently reassigning either role	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — treatment and replication roles are distinct > refuses one column holding both the treatment and replication roles in CRD	passed
+src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 — treatment and replication roles are distinct > refuses the same collision in RCBD	passed
+src/components/vivasense/genetics-params/__tests__/facCrd01RequestContract.test.ts :: FAC-CRD-01 — factorial genotype alias > factorial_crd sends Factor A as genotype_column, never the auto-detected column	passed
+src/components/vivasense/genetics-params/__tests__/facCrd01RequestContract.test.ts :: FAC-CRD-01 — factorial genotype alias > factorial_rcbd sends Factor A as genotype_column, never the auto-detected column	passed
+src/components/vivasense/genetics-params/__tests__/facCrd01RequestContract.test.ts :: FAC-CRD-01 — factorial genotype alias > keeps the alias bound to Factor A at alpha 0.01	passed
+src/components/vivasense/genetics-params/__tests__/facCrd01RequestContract.test.ts :: FAC-CRD-01 — factorial genotype alias > keeps the alias bound to Factor A at alpha 0.05	passed
+src/components/vivasense/genetics-params/__tests__/facCrd01RequestContract.test.ts :: FAC-CRD-01 — factorial genotype alias > keeps the alias bound to Factor A at alpha 0.1	passed
+src/components/vivasense/genetics-params/__tests__/facCrd01RequestContract.test.ts :: FAC-CRD-01 — non-factorial designs are unchanged > crd sends the mapped treatment as genotype_column	passed
+src/components/vivasense/genetics-params/__tests__/facCrd01RequestContract.test.ts :: FAC-CRD-01 — non-factorial designs are unchanged > rcbd keeps the block and crd drops it	passed
+src/components/vivasense/genetics-params/__tests__/facCrd01RequestContract.test.ts :: FAC-CRD-01 — non-factorial designs are unchanged > rcbd sends the mapped treatment as genotype_column	passed
+src/components/vivasense/genetics-params/__tests__/facCrd01RequestContract.test.ts :: FAC-CRD-01 — non-factorial designs are unchanged > split_plot_rcbd sends no legacy genotype alias and keeps explicit plot roles	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: FV1-2 guard — design info survives a withheld post-hoc > renders full factor information when Factor A is nonsignificant and its separation is absent	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: decision rendering > follows the backend for p between .01 and .05	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: decision rendering > follows the backend for p between .05 and .10	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: decision rendering > reads all three decisions from the backend objects	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: decision rendering > renders the decision rule in readable form	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: factorial CRD design structure > has NO block term	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: factorial CRD design structure > never describes a synthetic blocking factor — the FAC-1 guard	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: factorial CRD design structure > reads names and levels from the profile	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: factorial CRD design structure > shows α and the A × B model	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: factorial RCBD design structure > frames the model as block + A × B	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: factorial RCBD design structure > marks the block as design structure, not a treatment	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: factorial RCBD design structure > never shows a block for a factorial CRD, even if one is mapped	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: factorial RCBD design structure > shows the block as a design term	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: factorial RCBD design structure > uses an explicit block_factor key when a future payload provides one	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: governed factorial detection > does not claim factorial governance for one-factor or split-plot designs	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: governed factorial detection > does not infer governance from Tukey output, interaction means or design label	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: governed factorial detection > recognises a governed factorial CRD	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: governed factorial detection > recognises a governed factorial RCBD	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: governed factorial detection > rejects an empty {} profile from jsonlite	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: governed factorial detection > rejects empty {} decisions	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A ns, B ns, AB ns > allows marginal main effects to be interpreted	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A ns, B ns, AB ns > reports the interaction state correctly	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A ns, B ns, AB ns > states the interaction is not supported at the selected α	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A ns, B ns, AB ns > still avoids flat 'significantly affected' phrasing	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A ns, B sig, AB ns > allows marginal main effects to be interpreted	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A ns, B sig, AB ns > reports the interaction state correctly	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A ns, B sig, AB ns > states the interaction is not supported at the selected α	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A ns, B sig, AB ns > still avoids flat 'significantly affected' phrasing	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A sig, B ns, AB ns > allows marginal main effects to be interpreted	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A sig, B ns, AB ns > reports the interaction state correctly	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A sig, B ns, AB ns > states the interaction is not supported at the selected α	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A sig, B ns, AB ns > still avoids flat 'significantly affected' phrasing	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A sig, B sig, AB ns > allows marginal main effects to be interpreted	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A sig, B sig, AB ns > reports the interaction state correctly	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A sig, B sig, AB ns > states the interaction is not supported at the selected α	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > A sig, B sig, AB ns > still avoids flat 'significantly affected' phrasing	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A ns, B ns > leads with the interaction as the primary result	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A ns, B ns > makes simple effects govern	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A ns, B ns > marks marginal main effects as secondary	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A ns, B ns > never makes a flat unconditional main-effect claim	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A ns, B ns > reports the interaction state correctly	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A ns, B sig > leads with the interaction as the primary result	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A ns, B sig > makes simple effects govern	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A ns, B sig > marks marginal main effects as secondary	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A ns, B sig > never makes a flat unconditional main-effect claim	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A ns, B sig > reports the interaction state correctly	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A sig, B ns > leads with the interaction as the primary result	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A sig, B ns > makes simple effects govern	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A sig, B ns > marks marginal main effects as secondary	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A sig, B ns > never makes a flat unconditional main-effect claim	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A sig, B ns > reports the interaction state correctly	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A sig, B sig > leads with the interaction as the primary result	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A sig, B sig > makes simple effects govern	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A sig, B sig > marks marginal main effects as secondary	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A sig, B sig > never makes a flat unconditional main-effect claim	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction hierarchy matrix > AB sig, A sig, B sig > reports the interaction state correctly	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction plot > carries the descriptive caveat — significance comes from the F-test	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction plot > labels the scale as cell arithmetic means	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction plot > reads the governed plot contract	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: interaction plot > returns nothing for an empty {} or empty series	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: legacy compatibility > does not crash on a result with no factorial fields at all	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: legacy compatibility > returns null rather than crashing when the profile is absent	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: marginal post-hoc gating > is NOT authoritative and shows no letters when the interaction governs	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: marginal post-hoc gating > is authoritative when the interaction is NOT significant and the gate opened	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: marginal post-hoc gating > labels means as marginal arithmetic means, never adjusted/EMM/LSMeans	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: marginal post-hoc gating > never mentions LSD as a fallback	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: marginal post-hoc gating > says a failed post-hoc did not fail the factorial ANOVA	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: marginal post-hoc gating > withholds separation when the marginal omnibus did not meet α	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: simple effects > identifies the conditioning level and the effect being tested	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: simple effects > keeps families unpooled	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: simple effects > reads both directions	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: simple effects > returns nothing for an empty {} simple_effects	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: simple effects > shows grouping letters only for successful families	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: simple effects > states the full-model pooled error term	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: supplementary all-cell separation > is a plain cell-means table when the interaction does not govern	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: supplementary all-cell separation > is labelled supplementary when the interaction governs	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: supplementary all-cell separation > labels the means as cell arithmetic means	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: supplementary all-cell separation > returns nothing for an empty {}	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: three-factor isolation > detects a three-factor payload	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: three-factor isolation > does not crash, and the two-factor panel still reads only A and B	passed
+src/components/vivasense/genetics-params/__tests__/governedFactorial.test.ts :: three-factor isolation > reports false for an ordinary two-factor result	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: contradiction guards > UI never labels separation successful when the status says withheld	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: contradiction guards > UI never says significant when the backend says nonsignificant at α = 0.01	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: contradiction guards > a stale-token failure never falls back to another report	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: contradiction guards > diagnostics never display the selected inferential α as the diagnostic α	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: design summary > names CRD and marks replicates as independent units	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: design summary > names RCBD and marks the block as design structure, not a treatment	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: design summary > shows analysed observations when accounting is present	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: design summary > shows the selected inferential α	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: diagnostics governance > falls back to legacy framing when no governed policy was sent	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: diagnostics governance > keeps diagnostic α fixed at 0.05 when the user selected 0.01	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: diagnostics governance > keeps diagnostic α fixed at 0.05 when the user selected 0.10	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: diagnostics governance > names Q-Q as primary graphical evidence and Shapiro as supplementary	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: diagnostics governance > never inherits the inferential α, for any selection	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: diagnostics governance > states nothing is deleted or transformed automatically	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: diagnostics governance > treats independence as a design property	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: diagnostics governance > uses evidence language and no certification wording	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: exact-token failure handling > does not mistake an ordinary failure for a stale token	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: exact-token failure handling > handles a Pro-mode refusal separately	failed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: exact-token failure handling > recognises a 409 status	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: exact-token failure handling > recognises the backend's own wording when no status is available	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: exact-token failure handling > tells the user to rerun and promises no substitute report	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: governed detection > does NOT treat a legacy result without the decision object as governed	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: governed detection > does not claim governance for factorial or split-plot in Phase C	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: governed detection > does not treat an empty {} decision as governed	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: governed detection > treats a CRD/RCBD result with treatment_decision as governed	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: governed export > preserves the exact token, α, decisions, accounting and policy	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: governed export > routes to legacy when no token exists — never fabricating one	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: governed export > routes to the governed path when a token exists	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: legacy compatibility > does not crash on an entirely empty result	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: legacy compatibility > renders a legacy CRD without governance objects	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: legacy compatibility > still shows legacy grouping letters	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: mean-separation gate > explains not_estimable conservatively	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: mean-separation gate > renders nothing when there is neither status nor letters	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: mean-separation gate > says a failed post-hoc did not fail the ANOVA	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: mean-separation gate > shows letters when the omnibus met α	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: mean-separation gate > still renders legacy letters with no status object	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: mean-separation gate > withholds letters when the omnibus did not meet α, and says why	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: observation accounting > renders counts the backend provided	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: observation accounting > returns nothing when the backend sent no accounting	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: observation accounting > uses domain-neutral terminology — never 'genotypes'	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: omnibus decision — CRD > formats small p-values as < 0.001	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: omnibus decision — CRD > handles a non-estimable effect conservatively	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: omnibus decision — CRD > never substitutes 0.05 when the backend says otherwise	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: omnibus decision — CRD > reports significance at α = 0.01	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: omnibus decision — CRD > reports significance at α = 0.05	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: omnibus decision — CRD > states the decision rule	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: omnibus decision — CRD > switches with the selected α on the SAME p-value	passed
+src/components/vivasense/genetics-params/__tests__/governedOneFactor.test.ts :: omnibus decision — CRD > uses conservative wording — no claims of 'no effect' or 'different'	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: SPF-1 regression — withheld whole-plot LSD must not erase the split-plot > is still recognised as a governed split-plot	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: SPF-1 regression — withheld whole-plot LSD must not erase the split-plot > still renders all three decisions	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: SPF-1 regression — withheld whole-plot LSD must not erase the split-plot > still renders interaction means and the plot	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: SPF-1 regression — withheld whole-plot LSD must not erase the split-plot > still renders the design structure	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: SPF-1 regression — withheld whole-plot LSD must not erase the split-plot > still renders the error strata with both denominators	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: SPF-1 regression — withheld whole-plot LSD must not erase the split-plot > still renders the experimental-unit caution	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: SPF-1 regression — withheld whole-plot LSD must not erase the split-plot > still renders the hierarchy	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: SPF-1 regression — withheld whole-plot LSD must not erase the split-plot > still renders the withheld-LSD explanation rather than nothing	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: SPF-1 regression — withheld whole-plot LSD must not erase the split-plot > the gate really is shut — otherwise this test proves nothing	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: denominator integrity > A × B is tested against Error B	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: denominator integrity > Factor A is tested against Error A	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: denominator integrity > Factor B is tested against Error B	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: denominator integrity > NEVER pairs Factor A with Error B	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: denominator integrity > lists Error A as the denominator for the whole-plot factor only	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: denominator integrity > lists Error B as the denominator for the subplot factor and the interaction	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: denominator integrity > reads strata from the decisions, so a changed engine mapping would show through	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: denominator integrity > the strata differ enough that a mix-up would be unmistakable	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: design structure > keeps a real profile block name when the engine sends one	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: design structure > marks the block as design structure, not a treatment	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: design structure > prefers the mapped column name over the engine's generic 'rep' token	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: design structure > reads structure from the profile	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: design structure > renders design rows including model and α, with no null counts	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: experimental-unit accounting > carries the engine's own replication note when present	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: experimental-unit accounting > invents no counts	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: experimental-unit accounting > states subplots are NOT independent replicates of factor A	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: experimental-unit accounting > states the subplot is the unit for factor B and the interaction	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: experimental-unit accounting > states the whole plot is the unit for factor A	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: governed split-plot detection > does NOT infer identity from main_plot_mean_separation — the SPF-1 guard	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: governed split-plot detection > does not claim split-plot governance for other designs	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: governed split-plot detection > does not infer identity from interaction means or the design label alone	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: governed split-plot detection > recognises a governed split-plot	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: governed split-plot detection > rejects an empty {} profile from jsonlite	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: governed split-plot detection > rejects empty {} decisions	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: interaction hierarchy > allows marginal interpretation and omits the limitation when the interaction is not significant	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: interaction hierarchy > leads with the interaction when significant, and names its stratum	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: interaction hierarchy > makes marginal effects secondary and forbids unconditional claims	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: interaction hierarchy > states the no-simple-effects limitation whenever the interaction is significant	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: interaction means and plot > carries the significance caveat	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: interaction means and plot > labels the means as cell arithmetic means only	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: interaction means and plot > reshapes into plot series with whole plot on x and subplot as lines	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: interaction means and plot > returns nothing for {} or missing cell means	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: n_genotypes / n_reps typing debt > never renders 'null treatments' or 'undefined replications'	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: n_genotypes / n_reps typing debt > omits counts the design does not have rather than showing zero	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: n_genotypes / n_reps typing debt > still shows counts for designs that do have them	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: observation accounting > renders a full accounting object	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: observation accounting > treats null/undefined as absent	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: observation accounting > treats {} as absent — the live engine sends {} for split-plot	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: protected Fisher's LSD — the four gate combinations > A ns / B ns	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: protected Fisher's LSD — the four gate combinations > A ns / B sig	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: protected Fisher's LSD — the four gate combinations > A sig / B ns	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: protected Fisher's LSD — the four gate combinations > A sig / B sig	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: protected Fisher's LSD — the four gate combinations > demotes marginal LSD to secondary while the interaction governs	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: protected Fisher's LSD — the four gate combinations > explains a withheld gate as the protection working, not a missing result	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: protected Fisher's LSD — the four gate combinations > never substitutes Tukey	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: protected Fisher's LSD — the four gate combinations > reports Factor A on Error A and Factor B on Error B	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: protected Fisher's LSD — the four gate combinations > supports not_estimable and failed	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: selected-alpha decisions > never falls back to a hardcoded 0.05	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: selected-alpha decisions > p≈.04 at α=.01 → not significant	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: selected-alpha decisions > p≈.04 at α=.05 → significant	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: selected-alpha decisions > p≈.07 at α=.05 → not significant	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: selected-alpha decisions > p≈.07 at α=.10 → significant	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: split-plot diagnostics disclosure > discloses Error A separately for whole-plot inference	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: split-plot diagnostics disclosure > says residual diagnostics relate primarily to the subplot stratum	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: split-plot diagnostics disclosure > treats independence as a randomisation property	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: split-plot diagnostics disclosure > uses no certification wording	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: three-factor isolation and legacy safety > does not crash on a bare result	passed
+src/components/vivasense/genetics-params/__tests__/governedSplitPlot.test.ts :: three-factor isolation and legacy safety > the split-plot panel reads only whole-plot and subplot factors	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: Box-Cox display > names the transform only as the backend names it	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: Box-Cox display > returns nothing for an absent candidate	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: Box-Cox display > shows search range, profile interval, shift and exactness	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: Box-Cox display > shows λ at full precision — 0.15 must not read as 0	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: Box-Cox display > surfaces boundary and truncation flags with their warnings	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: authority states > distinguishes the three states	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: authority states > keeps the raw branch available after selection	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: authority states > says explicitly that exploration alone changes nothing	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: boundary / truncation governance > blocks selection when the backend says ineligible	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: boundary / truncation governance > never overrides the backend block	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: boundary / truncation governance > permits selection when the backend says eligible	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: diagnostics and selection wording > keeps the scientific meaning of selection intact	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: diagnostics and selection wording > never claims a transformation solved the assumptions	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: diagnostics and selection wording > says the changed evidence does not by itself prove preference	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: eligibility > does not offer it for a failed trait	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: eligibility > does not offer it for a legacy result lacking the governed decision	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: eligibility > does not offer it for non-RCBD designs	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: eligibility > does not offer it without an exact raw-analysis identity	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: eligibility > offers exploration for a governed continuous RCBD	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: exploration request > carries the exact raw identity, trait and alpha	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: exploration request > is explicitly user initiated	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: exploration request > sends response metadata for exactly the requested trait	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: identity failure handling > explains a backend refusal to select an ineligible branch	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: identity failure handling > explains a model-frame mismatch as needing re-exploration	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: identity failure handling > explains a stale raw token	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: identity failure handling > explains a stale selected-analysis token	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: identity failure handling > never offers a repair or a fallback to another analysis	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: identity failure handling > passes an unrecognised message through rather than inventing a reason	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: raw analysis immutability > exploration does not alter the raw decision, Tukey or export token	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: raw analysis immutability > exploration requests are trait-specific	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: raw analysis immutability > multi-trait: selecting for one trait leaves the other's raw result intact	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: raw analysis immutability > selection creates a distinct identity from the raw token	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: response semantics > cautions rather than pretending Box-Cox is universal	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: response semantics > never suggests arcsine, log, sqrt or reciprocal as an automatic remedy	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: response semantics > says nothing for continuous or unknown	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: response semantics > treats only 'continuous' as the plain Box-Cox case	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: selected transformed branch > gates the transformed Tukey on the transformed branch's own decision and α	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: selected transformed branch > has its own distinct identity	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: selected transformed branch > keeps the diagnostic α separate from the inferential α	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: selected transformed branch > labels back-transformed values as model estimates, never as raw or original means	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: selected transformed branch > labels the transformed means by their own provenance	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: selected transformed branch > returns nothing when nothing is selected	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: selected transformed branch > uses the transformed branch's own Tukey letters, not raw letters	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: selection request > carries both identities, the trait, alpha and the reviewed model frame	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: selection request > includes the acknowledgement text when concerns remain	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: selection request > is explicitly user selected	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: selection request > omits acknowledgement fields when none is required	passed
+src/components/vivasense/genetics-params/__tests__/governedTransformation.test.ts :: selection request > requires the exact selection action string	passed
+src/components/vivasense/genetics-params/__tests__/gxeResultsScreen.test.ts :: G×E governing-results screen contract > distinguishes descriptive crossover and avoids random environment claims	passed
+src/components/vivasense/genetics-params/__tests__/gxeResultsScreen.test.ts :: G×E governing-results screen contract > shows the profile from each successful trait, not the uploaded sample filename	passed
+src/components/vivasense/genetics-params/__tests__/gxeResultsScreen.test.ts :: G×E governing-results screen contract > types selected alpha, decision, cell means and crossover without inventing tests	passed
+src/components/vivasense/genetics-params/__tests__/liveBrowserRepair.test.tsx :: live-browser dataset-switch regression > clears stale response and preselects the new dataset’s sole trait	passed
+src/components/vivasense/genetics-params/__tests__/meanSeparationAlpha.test.tsx :: ANOVA p-value highlighting follows the selected alpha > no longer advertises the fixed 0.05/0.01/0.001 star ladder	passed
+src/components/vivasense/genetics-params/__tests__/meanSeparationAlpha.test.tsx :: ANOVA p-value highlighting follows the selected alpha > states 0.01 for an α = 0.01 analysis	passed
+src/components/vivasense/genetics-params/__tests__/meanSeparationAlpha.test.tsx :: ANOVA p-value highlighting follows the selected alpha > states the selected alpha in the legend rather than a fixed ladder	passed
+src/components/vivasense/genetics-params/__tests__/meanSeparationAlpha.test.tsx :: mean-separation footer states the selected alpha > does NOT show 0.05 for an α = 0.01 analysis	passed
+src/components/vivasense/genetics-params/__tests__/meanSeparationAlpha.test.tsx :: mean-separation footer states the selected alpha > does NOT show 0.05 for an α = 0.10 analysis — the reported defect	passed
+src/components/vivasense/genetics-params/__tests__/meanSeparationAlpha.test.tsx :: mean-separation footer states the selected alpha > keeps 0.05 for legacy callers that pass no alpha	passed
+src/components/vivasense/genetics-params/__tests__/meanSeparationAlpha.test.tsx :: mean-separation footer states the selected alpha > prefers the backend separation object's own alpha over the prop	passed
+src/components/vivasense/genetics-params/__tests__/meanSeparationAlpha.test.tsx :: mean-separation footer states the selected alpha > renders α = 0.01 when the analysis used 0.01	passed
+src/components/vivasense/genetics-params/__tests__/meanSeparationAlpha.test.tsx :: mean-separation footer states the selected alpha > renders α = 0.05 when the analysis used 0.05	passed
+src/components/vivasense/genetics-params/__tests__/meanSeparationAlpha.test.tsx :: mean-separation footer states the selected alpha > renders α = 0.10 when the analysis used 0.1	passed
+src/components/vivasense/genetics-params/__tests__/meanSeparationAlpha.test.tsx :: mean-separation method is not hardcoded to Tukey > falls back to Tukey HSD when the backend named no method	passed
+src/components/vivasense/genetics-params/__tests__/meanSeparationAlpha.test.tsx :: mean-separation method is not hardcoded to Tukey > names Protected Fisher's LSD when that is what the backend ran	passed
+src/components/vivasense/genetics-params/__tests__/metLabels.test.ts :: multi-environment results use correct experimental structure labels > labels real Environment and interaction rows but preserves mapped one-factor labels	passed
+src/components/vivasense/genetics-params/__tests__/metLabels.test.ts :: multi-environment results use correct experimental structure labels > reports 3 environments and 4 blocks PER environment, not only 4 replications	passed
+src/components/vivasense/genetics-params/__tests__/modelCVRows.test.ts :: model-specific CV disclosure > discloses combined-MET residual CV but does not duplicate single RCBD	passed
+src/components/vivasense/genetics-params/__tests__/modelCVRows.test.ts :: model-specific CV disclosure > omits invalid precision metrics instead of producing misleading numbers	passed
+src/components/vivasense/genetics-params/__tests__/modelCVRows.test.ts :: model-specific CV disclosure > reports both split-plot error strata without pooling	passed
+src/components/vivasense/genetics-params/__tests__/modelCVRows.test.ts :: model-specific CV disclosure > reports factorial residual CV from ANOVA mean square, not total response SD	passed
+src/components/vivasense/genetics-params/__tests__/oct1ReleaseDisclosures.test.ts :: OCT1 all-cell Tukey payload-consistency guard > compares alphas with a floating-point tolerance	passed
+src/components/vivasense/genetics-params/__tests__/oct1ReleaseDisclosures.test.ts :: OCT1 all-cell Tukey payload-consistency guard > fails safe when the payload does not state its alpha	passed
+src/components/vivasense/genetics-params/__tests__/oct1ReleaseDisclosures.test.ts :: OCT1 all-cell Tukey payload-consistency guard > hides letters with a warning when the payload alpha differs from the selected alpha	passed
+src/components/vivasense/genetics-params/__tests__/oct1ReleaseDisclosures.test.ts :: OCT1 all-cell Tukey payload-consistency guard > keeps the all-cell table supplementary when the interaction governs	passed
+src/components/vivasense/genetics-params/__tests__/oct1ReleaseDisclosures.test.ts :: OCT1 all-cell Tukey payload-consistency guard > keeps treatment-combination means visible when letters are hidden	passed
+src/components/vivasense/genetics-params/__tests__/oct1ReleaseDisclosures.test.ts :: OCT1 all-cell Tukey payload-consistency guard > shows letters when selected alpha 0.01 matches the payload alpha	passed
+src/components/vivasense/genetics-params/__tests__/oct1ReleaseDisclosures.test.ts :: OCT1 all-cell Tukey payload-consistency guard > shows letters when selected alpha 0.05 matches the payload alpha	passed
+src/components/vivasense/genetics-params/__tests__/oct1ReleaseDisclosures.test.ts :: OCT1 all-cell Tukey payload-consistency guard > shows letters when selected alpha 0.1 matches the payload alpha	passed
+src/components/vivasense/genetics-params/__tests__/oct1ReleaseDisclosures.test.ts :: OCT1 release disclosures > limits the session-only Preview warning to factorial and split-plot designs	passed
+src/components/vivasense/genetics-params/__tests__/oct1ReleaseDisclosures.test.ts :: OCT1 release disclosures > recognises the backend's Preview wording so the disclosure is shown once	passed
+src/components/vivasense/genetics-params/__tests__/oct1ReleaseDisclosures.test.ts :: OCT1 release disclosures > states the Preview limitation without claiming persistence or recoverability	passed
+src/components/vivasense/genetics-params/__tests__/transformationWarnings.repro.test.tsx :: boundary warnings — data shape > does not silently drop a single warning that jsonlite unboxed to a string	passed
+src/components/vivasense/genetics-params/__tests__/transformationWarnings.repro.test.tsx :: boundary warnings — data shape > keeps each warning as one whole sentence, not one character per entry	passed
+src/components/vivasense/genetics-params/__tests__/transformationWarnings.repro.test.tsx :: boundary warnings — data shape > never explodes an unboxed string into characters	passed
+src/components/vivasense/genetics-params/__tests__/transformationWarnings.repro.test.tsx :: boundary warnings — rendered DOM > renders a long warning array without one item per character	passed
+src/components/vivasense/genetics-params/__tests__/transformationWarnings.repro.test.tsx :: boundary warnings — rendered DOM > renders one list item per warning, each holding a full sentence	passed
+src/components/vivasense/genetics-params/__tests__/transformationWarnings.repro.test.tsx :: eligibility reasons — data shape > handles an array of reasons	passed
+src/components/vivasense/genetics-params/__tests__/transformationWarnings.repro.test.tsx :: eligibility reasons — data shape > survives a single reason unboxed to a bare string	passed
+src/components/vivasense/genetics-params/__tests__/transformationWarnings.repro.test.tsx :: eligibility reasons — data shape > survives an absent reasons field	passed
+src/components/vivasense/workspace/v3/__tests__/generalCorrelationEntry.test.tsx :: General Correlation card > opens /relationship-analysis/general	passed
+src/components/vivasense/workspace/v3/__tests__/generalCorrelationEntry.test.tsx :: General Correlation card > states ordinary Pearson/Spearman correlation, not genetic correlation	passed
+src/components/vivasense/workspace/v3/__tests__/generalCorrelationEntry.test.tsx :: Research Workspace overview > keeps the existing overview header and actions	passed
+src/components/vivasense/workspace/v3/__tests__/generalCorrelationEntry.test.tsx :: Research Workspace overview > navigates to the General Correlation page when opened	passed
+src/components/vivasense/workspace/v3/__tests__/generalCorrelationEntry.test.tsx :: Research Workspace overview > shows the entry while workspace data is still loading	passed
+src/components/vivasense/workspace/v3/__tests__/generalCorrelationEntry.test.tsx :: Research Workspace overview > shows the entry with no responsive-hiding class (phones and tablets)	passed
+src/components/vivasense/workspace/v3/__tests__/recentAnalysesReopen.test.tsx :: Recent Analyses — saved-result availability > does not offer Open for RCBD entries without a linked saved run	passed
+src/components/vivasense/workspace/v3/__tests__/recentAnalysesReopen.test.tsx :: Recent Analyses — saved-result availability > does not offer Open for failed runs or non-ANOVA history	passed
+src/components/vivasense/workspace/v3/__tests__/recentAnalysesReopen.test.tsx :: Recent Analyses — saved-result availability > does not show Open or Report for a successful CRD history record	passed
+src/components/vivasense/workspace/v3/__tests__/recentAnalysesReopen.test.tsx :: Recent Analyses — saved-result availability > offers Open and Report for a completed RCBD run with a persistence id	passed
+src/components/vivasense/workspace/v3/__tests__/researchToolsNaming.test.tsx :: Research Tools naming and navigation > labels ANOVA distinctly from layout and still opens the same module	passed
+src/data/helpLearningContent.test.ts :: workshop research-stage terminology > groups field layout guidance under Design & Planning without changing its tool route	passed
+src/data/helpLearningContent.test.ts :: workshop research-stage terminology > preserves the instructional task Choose the Correct Experimental Design	passed
+src/data/helpLearningContent.test.ts :: workshop research-stage terminology > routes ANOVA help to the unchanged analysis module	passed
+src/data/helpLearningContent.test.ts :: workshop research-stage terminology > uses British spelling in displayed guide text and titles	passed
+src/data/helpLearningContent.test.ts :: workshop research-stage terminology > uses Statistical Analysis for ANOVA guide categories, not the design-planning name	passed
+src/lib/anovaPresentation.test.ts :: experimental residual CV display > does not invent CV for split plot, missing MSE, ambiguous errors, or nonpositive means	passed
+src/lib/anovaPresentation.test.ts :: experimental residual CV display > uses the reported residual MSE and grand mean for governed CRD	passed
+src/lib/anovaPresentation.test.ts :: experimental residual CV display > uses the same well-defined residual error stratum for complete RCBD	passed
+src/lib/generalCorrelationContract.test.ts :: General correlation request contract > defaults alpha to 0.05 and accepts only 0.01 / 0.05 / 0.10	passed
+src/lib/generalCorrelationContract.test.ts :: General correlation request contract > requires two distinct variables, a valid method and a dataset	passed
+src/lib/generalCorrelationContract.test.ts :: General correlation request contract > sends exactly base64_content, file_type, trait_columns, method and alpha — no genetic or structural field	passed
+src/lib/generalCorrelationContract.test.ts :: General correlation request contract > targets the General endpoint	passed
+src/lib/generalWordExport.test.ts :: General Word export > POSTs the sealed result as a blob request and saves it	passed
+src/lib/generalWordExport.test.ts :: General Word export > detects seal and General context	passed
+src/lib/generalWordExport.test.ts :: General Word export > propagates a backend refusal verbatim and saves nothing	passed
+src/lib/generalWordExport.test.ts :: General Word export > refuses unsealed or non-General results without contacting the backend	passed
+src/lib/generalWordExport.test.ts :: General Word export > sends the backend response unchanged and detached	passed
+src/lib/generalWordExport.test.ts :: General Word export > targets the seal-required General export endpoint	passed
+src/lib/sampleAnalysisDefaults.test.ts :: sample-aware ANOVA onboarding > never infers CRD from arbitrary user data	passed
+src/lib/sampleAnalysisDefaults.test.ts :: sample-aware ANOVA onboarding > never pre-maps an arbitrary researcher upload or a missing column	passed
+src/lib/sampleAnalysisDefaults.test.ts :: sample-aware ANOVA onboarding > pre-maps factors only for explicitly chosen built-in samples	passed
+src/lib/sampleAnalysisDefaults.test.ts :: sample-aware ANOVA onboarding > starts the built-in CRD sample with CRD and Yield preselected	passed
+src/lib/sampleAnalysisDefaults.test.ts :: sample-aware ANOVA onboarding > uses valid builtin design hints and leaves multiple traits unselected	passed
+src/lib/statisticsHelp.test.ts :: Ask VivaSense — statistics knowledge safeguards > answers LSD versus Tukey rather than upload instructions	passed
+src/lib/statisticsHelp.test.ts :: Ask VivaSense — statistics knowledge safeguards > does not invent an HSD critical value	passed
+src/lib/statisticsHelp.test.ts :: Ask VivaSense — statistics knowledge safeguards > explains correlation and small-sample safeguards	passed
+src/lib/statisticsHelp.test.ts :: Ask VivaSense — statistics knowledge safeguards > explains experimental CV%, its formula and the difference from descriptive CV	passed
+src/lib/statisticsHelp.test.ts :: Ask VivaSense — statistics knowledge safeguards > keeps ordinary navigation questions separate	passed
+src/lib/statisticsHelp.test.ts :: Ask VivaSense — statistics knowledge safeguards > uses a fail-closed path for unknown statistics questions	passed
+src/lib/workspace/metricsConfig.test.ts :: analysis metric labels > retains genotype terminology for genetics analyses	passed
+src/lib/workspace/metricsConfig.test.ts :: analysis metric labels > shows treatments for ANOVA even when the historical field is called n_genotypes	passed
+src/lib/workspace/stageDates.test.ts :: workflow recorded dates > does not display invalid or nonexistent history dates	passed
+src/lib/workspace/stageDates.test.ts :: workflow recorded dates > uses the latest recorded ANOVA and does not invent a dataset-upload date	passed
+src/pages/__tests__/GeneralCorrelationAnalysis.test.tsx :: General correlation page > cannot run with fewer than two variables	passed
+src/pages/__tests__/GeneralCorrelationAnalysis.test.tsx :: General correlation page > disables the download without a seal and shows a backend refusal verbatim	passed
+src/pages/__tests__/GeneralCorrelationAnalysis.test.tsx :: General correlation page > downloads the Word report by sending the sealed result unchanged to the General export	passed
+src/pages/__tests__/GeneralCorrelationAnalysis.test.tsx :: General correlation page > has no genetic, genotype, replication or design control	passed
+src/pages/__tests__/GeneralCorrelationAnalysis.test.tsx :: General correlation page > offers every numeric column as a variable (no structural roles are assumed)	passed
+src/pages/__tests__/GeneralCorrelationAnalysis.test.tsx :: General correlation page > sends the exact General contract and renders r, n, raw p, adjusted p, decision and α	passed
+src/pages/__tests__/GeneralCorrelationAnalysis.test.tsx :: General correlation page > shows a backend refusal of the export verbatim and saves nothing	passed
+src/pages/__tests__/GeneralCorrelationAnalysis.test.tsx :: General correlation page > shows an analysis refusal (e.g. 503 signing key / 422) under 'The analysis was not run'	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: acceptance audit: edge cases > does not offer columns whose header occurs more than once	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: acceptance audit: edge cases > never shows a missing or non-finite p-value as an ordinary test	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: acceptance audit: edge cases > shows a backend column-identity refusal verbatim	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: acceptance audit: edge cases > takes the marker from the adjusted decision only	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: cautions and labels (item 7) > keeps the full design caution before analysis and shortens the reminders after the results	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: cautions and labels (item 7) > uses singular labels for one pair	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: design columns (item 2) > excludes exact, case-insensitive design names only	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: design columns (item 2) > hides them by default and offers an explicit opt-in with a warning	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: lower-triangle matrix (items 8–9) > marks not-assessed (†) and not-estimable (—) cells distinctly	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: lower-triangle matrix (items 8–9) > shows r, a marker from the FDR-adjusted decision only, and pairwise n; no upper triangle or diagonal	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: p-value rule (item 6) > applies the rule in the web table and the interpretation	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: p-value rule (item 6) > uses four decimals and < 0.0001, without rounding stored values	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: structured interpretation (item 1) > keeps withheld Spearman and not-estimable pairs distinct	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: structured interpretation (item 1) > matches the Word report wording and uses correct singular forms	passed
+src/pages/__tests__/GeneralCorrelationPresentation.test.tsx :: structured interpretation (item 1) > renders a summary paragraph and one list item per pair from pair results	passed
+src/pages/__tests__/GeneralCorrelationSafeguards.test.tsx :: General Correlation safeguards > adds the Spearman approximation note to Spearman results	passed
+src/pages/__tests__/GeneralCorrelationSafeguards.test.tsx :: General Correlation safeguards > does not mislabel an unassessed small-sample Spearman result as nonsignificant	passed
+src/pages/__tests__/GeneralCorrelationSafeguards.test.tsx :: General Correlation safeguards > shows scope, multiple-testing and missing-data notes with Pearson results (no Spearman note)	passed
+src/pages/__tests__/GeneralCorrelationSafeguards.test.tsx :: General Correlation safeguards > shows the Spearman approximation note only when Spearman is selected (before running)	passed
+src/pages/__tests__/GeneralCorrelationSafeguards.test.tsx :: General Correlation safeguards > shows the scope/independence caution before any data is uploaded or analysed	passed
+src/pages/__tests__/GeneralCorrelationSafeguards.test.tsx :: General Correlation safeguards > states the required points in qualified wording	passed
+src/pages/__tests__/GeneralCorrelationSafeguards.test.tsx :: General Correlation safeguards > still shows raw and adjusted p-values and keeps the Word download	passed
+src/pages/__tests__/SimpleRegressionAnalysis.test.tsx :: reports the fitted model at the requested alpha and clears it when settings change	passed
+src/services/__tests__/activityService.test.ts :: usage recording > covers the missing modules without emitting dataset tokens	passed
+src/services/__tests__/activityService.test.ts :: usage recording > does not submit an event while signed out	passed
+src/services/__tests__/activityService.test.ts :: usage recording > records final request failure without swallowing it	passed
+src/services/__tests__/activityService.test.ts :: usage recording > records one start and one response across HTTP retries	passed
+src/services/__tests__/advancedApiContract.test.ts :: advanced API contract > does not send a paid-plan header when running free PCA	passed
+src/services/__tests__/advancedApiContract.test.ts :: advanced API contract > payload builders match the backend request models	passed
+src/services/__tests__/advancedApiContract.test.ts :: advanced API contract > surfaces input errors and independent-scientific-validation restrictions	passed
+src/services/__tests__/advancedApiContract.test.ts :: advanced API contract > surfaces the message of a structured 422 detail	passed
+src/services/__tests__/governedAnovaContract.test.ts :: RCBD governed route paths > are mounted under /genetics/rcbd/	passed
+src/services/__tests__/governedAnovaContract.test.ts :: RCBD governed route paths > name the exact three routes	passed
+src/services/__tests__/governedAnovaContract.test.ts :: backward compatibility — pre-governance responses > parses with no governance objects at all	passed
+src/services/__tests__/governedAnovaContract.test.ts :: backward compatibility — pre-governance responses > still exposes the fields existing rendering reads	passed
+src/services/__tests__/governedAnovaContract.test.ts :: backward compatibility — pre-governance responses > survives export payload construction without an export_token	passed
+src/services/__tests__/governedAnovaContract.test.ts :: export plumbing — full response with exact token > echoes export_token verbatim — never regenerated	passed
+src/services/__tests__/governedAnovaContract.test.ts :: export plumbing — full response with exact token > honours an explicit module/domain override	passed
+src/services/__tests__/governedAnovaContract.test.ts :: export plumbing — full response with exact token > normalises a missing trait status rather than dropping the trait	passed
+src/services/__tests__/governedAnovaContract.test.ts :: export plumbing — full response with exact token > retains selected alpha, governance objects and profile metadata	passed
+src/services/__tests__/governedAnovaContract.test.ts :: open research access — no subscription header > ignores old local browser tier settings	passed
+src/services/__tests__/governedAnovaContract.test.ts :: open research access — no subscription header > never emits a commercial mode header	passed
+src/services/__tests__/governedAnovaContract.test.ts :: open research access — no subscription header > removes an obsolete caller-provided tier header	passed
+src/services/__tests__/governedAnovaContract.test.ts :: request contract — design identifiers > accepts every governed design identifier	passed
+src/services/__tests__/governedAnovaContract.test.ts :: request contract — design identifiers > accepts factorial_crd specifically — the identifier the live UI never sent	passed
+src/services/__tests__/governedAnovaContract.test.ts :: request contract — design identifiers > keeps 'factorial' OUT of the governed set, so new code cannot pick it by accident	passed
+src/services/__tests__/governedAnovaContract.test.ts :: request contract — design identifiers > still accepts the legacy 'factorial' identifier for back-compat	passed
+src/services/__tests__/governedAnovaContract.test.ts :: request contract — selected alpha > accepts each of the three permitted alphas	passed
+src/services/__tests__/governedAnovaContract.test.ts :: request contract — selected alpha > leaves alpha optional so existing callers compile unchanged	passed
+src/services/__tests__/governedAnovaContract.test.ts :: request contract — selected alpha > rejects a value outside the permitted set	passed
+src/services/__tests__/governedAnovaContract.test.ts :: request contract — selected alpha > treats 0.10 and 0.1 as the same literal	passed
+src/services/__tests__/governedAnovaContract.test.ts :: response contract — governed objects type safely when present > carries analysis_settings and both tokens on the envelope	passed
+src/services/__tests__/governedAnovaContract.test.ts :: response contract — governed objects type safely when present > types a governed factorial result	passed
+src/services/__tests__/governedAnovaContract.test.ts :: response contract — governed objects type safely when present > types a one-factor treatment decision and its gate status	passed
+src/services/__tests__/governedAnovaContract.test.ts :: response contract — governed objects type safely when present > types a split-plot result with both error strata named	passed
+src/services/__tests__/persistenceRcbdApi.test.ts :: adaptPersistentRcbdResponse > preserves the governed A1 scientific fields and durable identity	passed
+src/services/__tests__/persistenceRcbdRestore.test.ts :: readPersistentRcbdAnalysis > fails closed if the durable response identity does not match the requested run	passed
+src/services/__tests__/persistenceRcbdRestore.test.ts :: readPersistentRcbdAnalysis > restores the durable result through GET and never calls the execute route	passed

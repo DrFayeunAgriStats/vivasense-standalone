@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { FlaskConical, LayoutGrid, Leaf, ClipboardList, CircleHelp, ScatterChart, Sigma, Sparkles } from "lucide-react";
+import { BarChart3, FlaskConical, LayoutGrid, Leaf, ClipboardList, CircleHelp, ScatterChart, Sigma, Sparkles } from "lucide-react";
 import { REGRESSION_PATH, regressionEnabled } from "@/lib/simpleRegression";
+import { DESCRIPTIVE_PATH, descriptiveEnabled } from "@/lib/descriptiveStatistics";
 import { advancedBetaEnabled } from "@/lib/advancedRelease";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
@@ -50,6 +51,16 @@ const routeModules = [
   }] : []),
 ] as const;
 
+// Basic Statistics: stand-alone modules that need no experimental design.
+const basicStatistics = descriptiveEnabled ? [{
+  to: DESCRIPTIVE_PATH,
+  label: "Descriptive Statistics",
+  subtitle: "Summaries, frequencies, graphs",
+  description: "Describe any dataset overall or by group. No experimental design required.",
+  icon: BarChart3,
+  testId: "nav-descriptive-statistics",
+}] : [];
+
 export function Layout({ children, footerVariant = "minimal-vivasense", hideSidebar = false, showFooter = false }: LayoutProps) {
   const location = useLocation();
   const pathname = location.pathname;
@@ -86,6 +97,28 @@ export function Layout({ children, footerVariant = "minimal-vivasense", hideSide
                 );
               })}
             </nav>
+
+            {basicStatistics.length > 0 && (
+              <>
+                <p className="mt-7 px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  Basic Statistics
+                </p>
+                <nav className="flex flex-col gap-0.5" aria-label="Basic Statistics">
+                  {basicStatistics.map((item) => {
+                    const active = pathname === item.to;
+                    const Icon = item.icon;
+                    return (
+                      <Link key={item.to} to={item.to} title={item.description} aria-label={`${item.label} — ${item.subtitle}`} data-testid={item.testId}
+                        className={`flex items-start gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${
+                          active ? "bg-primary-soft text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                        <Icon className="mt-0.5 h-4 w-4" />
+                        <span className="flex flex-col"><span>{item.label}</span><span className="text-[11px] leading-tight opacity-80">{item.subtitle}</span></span>
+                      </Link>
+                    );
+                  })}
+                </nav>
+              </>
+            )}
 
             <p className="mt-7 px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Research Tools
