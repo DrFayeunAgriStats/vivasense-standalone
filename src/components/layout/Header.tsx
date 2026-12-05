@@ -1,10 +1,15 @@
 import { Link } from "react-router-dom";
-import { CircleHelp, Sparkles } from "lucide-react";
+import { CircleHelp, Dna, Sparkles } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { advancedBetaEnabled } from "@/lib/advancedRelease";
+import { useGmaAccess } from "@/lib/gma/gmaRelease";
+import { useAuth } from "@/contexts/AuthContext";
 import { VivaSenseUserMenu } from "@/components/vivasense/VivaSenseUserMenu";
 
 export function Header() {
+  const { user } = useAuth();
+  // Shown only when the server confirms administrator access (restricted research preview).
+  const gma = useGmaAccess(user?.id);
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/85 px-6 backdrop-blur">
       <Link to="/" className="flex items-center gap-2.5">
@@ -26,6 +31,18 @@ export function Header() {
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Advanced <span className="text-xs text-muted-foreground">(Beta)</span></span>
+          </Link>
+        )}
+        {gma.state === "authorised" && (
+          <Link
+            to="/workspace?module=gma"
+            data-testid="header-gma"
+            title="Generation Mean Analysis — Research Preview, scientific validation in progress"
+            aria-label="Open Generation Mean Analysis — Research Preview, scientific validation in progress"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Dna className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">GMA <span className="text-xs text-muted-foreground">(Research Preview)</span></span>
           </Link>
         )}
         <Link
