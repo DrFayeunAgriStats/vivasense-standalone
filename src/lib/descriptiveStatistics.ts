@@ -8,7 +8,8 @@
  * backend refuses every request unless its own flag is set, so this flag is
  * not a security boundary.
  */
-import { vivaSenseRequest } from "@/services/vivasenseApiClient";
+import { supabase } from "@/integrations/supabase/client";
+import { vivaSenseRequest, type VivaSenseRequestOptions } from "@/services/vivasenseApiClient";
 
 export const DESCRIPTIVE_PATH = "/basic-statistics/descriptive";
 export const descriptiveEnabled = import.meta.env.VITE_DESCRIPTIVE_STATISTICS_V1 === "true";
@@ -178,14 +179,54 @@ export function fileTypeOf(name: string): FileType | null {
   return null;
 }
 
-export function previewDataset(base64_content: string, file_type: FileType, sheet_name?: string | null) {
-  return vivaSenseRequest<PreviewResponse>(`${API}/preview`, {
+/**
+ * The signed-in user's access token. The server verifies it (the route guard in the app is a convenience, not the
+ * security boundary); without a session no request is sent.
+ */
+export async function descriptiveAuthToken(): Promise<string> {
+  const { data, error } = await supabase.auth.getSession();
+  const token = data?.session?.access_token;
+  if (error || !token) {
+    throw new Error("Your VivaSense session is not available. Sign in again to use Descriptive Statistics.");
+  }
+  return token;
+}
+
+/** Messages of the server's 401 refusals (basic_descriptive_auth.py: AUTH_REQUIRED, INVALID_TOKEN). */
+const SESSION_REFUSED = /session is invalid or has expired|Sign in to VivaSense to use Descriptive Statistics|must be 'Bearer/i;
+
+/**
+ * Send an authenticated module request. If the server refuses the session (expired or revoked), refresh it once and
+ * retry; if that fails, sign out so the auth guard takes the user to sign-in (and back to this page afterwards).
+ */
+async function authed<T>(path: string, options: Omit<VivaSenseRequestOptions, "authToken">): Promise<T> {
+  try {
+    return await vivaSenseRequest<T>(path, { ...options, authToken: await descriptiveAuthToken() });
+  } catch (err) {
+    if (!(err instanceof Error) || !SESSION_REFUSED.test(err.message)) throw err;
+    const { data } = await supabase.auth.refreshSession();
+    const token = data?.session?.access_token;
+    if (!token) {
+      await supabase.auth.signOut();
+      throw err;
+    }
+    try {
+      return await vivaSenseRequest<T>(path, { ...options, authToken: token });
+    } catch (again) {
+      if (again instanceof Error && SESSION_REFUSED.test(again.message)) await supabase.auth.signOut();
+      throw again;
+    }
+  }
+}
+
+export async function previewDataset(base64_content: string, file_type: FileType, sheet_name?: string | null) {
+  return authed<PreviewResponse>(`${API}/preview`, {
     method: "POST", jsonBody: { base64_content, file_type, sheet_name: sheet_name ?? null },
   });
 }
 
 export async function analyseDescriptive(request: DescriptiveRequest): Promise<DescriptiveResult> {
-  const result = await vivaSenseRequest<DescriptiveResult>(`${API}/analyze`, { method: "POST", jsonBody: request });
+  const result = await authed<DescriptiveResult>(`${API}/analyze`, { method: "POST", jsonBody: request });
   if (result.status !== "success" || result.contract_version !== DESCRIPTIVE_CONTRACT
       || result.analysis_context !== "general" || !result.result_digest) {
     throw new Error("The server returned a result that does not match the Descriptive Statistics v1.0 contract.");
@@ -204,7 +245,7 @@ export async function exportDescriptive(
   format: ExportFormat, request: DescriptiveRequest, digest: string,
   presentation: { decimals: number; columns?: string[] | null; table?: CsvTable },
 ): Promise<Blob> {
-  return vivaSenseRequest<Blob>(`${API}/export/${format}`, {
+  return authed<Blob>(`${API}/export/${format}`, {
     method: "POST", responseType: "blob",
     jsonBody: { analysis: request, expected_digest: digest, presentation },
   });
@@ -212,14 +253,50 @@ export async function exportDescriptive(
 
 // ── Presentation helpers (no statistical computation) ───────────────────────
 
-/** Display a backend value rounded to `decimals`. Never invents a number for null. */
+/** Exact decimal expansion of a finite double: |v| = digits × 10^-scale (BigInt arithmetic, no rounding). */
+function exactDecimal(v: number): { digits: bigint; scale: number } {
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, Math.abs(v));
+  const hi = view.getUint32(0), lo = view.getUint32(4);
+  const biased = (hi >>> 20) & 0x7ff;
+  let mant = (BigInt(hi & 0xfffff) << 32n) | BigInt(lo);
+  let exp: number;
+  if (biased === 0) exp = -1074;                      // subnormal
+  else { mant |= 1n << 52n; exp = biased - 1075; }
+  if (exp >= 0) return { digits: mant << BigInt(exp), scale: 0 };
+  return { digits: mant * 5n ** BigInt(-exp), scale: -exp };
+}
+
+/** Divide by 10^k rounding half to even (k >= 0). */
+function roundShift(digits: bigint, k: number): bigint {
+  if (k <= 0) return digits * 10n ** BigInt(-k);
+  const p = 10n ** BigInt(k);
+  const q = digits / p, r2 = (digits % p) * 2n;
+  return r2 > p || (r2 === p && q % 2n === 1n) ? q + 1n : q;
+}
+
+/**
+ * Display a backend value with `decimals` places, using EXACTLY the rule of the CSV / Word exports
+ * (basic_descriptive_export._round): fixed notation when 10^-decimals <= |v| < 1e15 (or v = 0), otherwise
+ * scientific with max(decimals, 1) digits; rounding is half-to-even on the exact binary value, as in Python's
+ * format(). Never invents a number for null or a non-finite value.
+ */
 export function show(value: number | null | undefined, decimals: number): string {
-  if (value === null || value === undefined) return "—";
-  if (!Number.isFinite(value)) return "—";
-  if (Number.isInteger(value) && Math.abs(value) < 1e15) return String(value);
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+  const sign = value < 0 || Object.is(value, -0) ? "-" : "";
   const a = Math.abs(value);
-  if (a !== 0 && (a >= 1e9 || a < 10 ** -decimals)) return value.toExponential(Math.max(decimals - 1, 2));
-  return value.toFixed(decimals);
+  const { digits, scale } = exactDecimal(value);
+  if (a < 1e15 && (a >= 10 ** -decimals || a === 0)) {
+    const q = roundShift(digits, scale - decimals).toString().padStart(decimals + 1, "0");
+    return sign + (decimals ? `${q.slice(0, -decimals)}.${q.slice(-decimals)}` : q);
+  }
+  const d = Math.max(decimals, 1);
+  const len = digits.toString().length;
+  let e10 = len - 1 - scale;
+  let m = roundShift(digits, len - (d + 1)).toString();
+  if (m.length > d + 1) { m = m.slice(0, d + 1); e10 += 1; }    // carry, e.g. 9.99… -> 10.0
+  const ex = `${e10 < 0 ? "-" : "+"}${String(Math.abs(e10)).padStart(2, "0")}`;
+  return `${sign}${m[0]}.${m.slice(1)}e${ex}`;
 }
 
 export function showP(p: number | null | undefined): string {
@@ -254,6 +331,15 @@ export const SUMMARY_COLUMNS: { key: string; label: string; help: string; group?
   { key: "shapiro", label: "Shapiro–Wilk p", help: "Raw values only; not a residual diagnostic", group: "optional" },
   { key: "n_outliers", label: "IQR flags", help: "Values outside 1.5 × IQR fences; flags, not errors", group: "optional" },
 ];
+
+/**
+ * The export's column vocabulary for the on-screen columns. "ci" and "shapiro" are single on-screen columns but two
+ * export columns each; every other key is shared. The server refuses unknown keys, so an export can never silently
+ * drop a column that is shown on screen.
+ */
+export function exportColumns(visibleKeys: string[]): string[] {
+  return visibleKeys.flatMap((k) => (k === "ci" ? ["ci_lower", "ci_upper"] : k === "shapiro" ? ["shapiro_w", "shapiro_p"] : [k]));
+}
 
 export const DEFAULT_VISIBLE = new Set(SUMMARY_COLUMNS.filter((c) => c.group !== "optional").map((c) => c.key));
 

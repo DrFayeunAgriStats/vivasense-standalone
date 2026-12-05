@@ -16,16 +16,33 @@ import { explainVariable, matchDescriptiveTopic, DESCRIPTIVE_TOPICS } from "@/li
 import { activityModule } from "@/services/activityService";
 import { DescriptiveStatisticsWorkspace } from "../DescriptiveStatisticsWorkspace";
 
-const { request } = vi.hoisted(() => ({ request: vi.fn() }));
+const { request, auth } = vi.hoisted(() => ({
+  request: vi.fn(),
+  auth: {
+    session: { access_token: "session-token-1", user: { id: "u1" } } as null | { access_token: string; user: { id: string } },
+    refreshTo: null as null | string, signOut: vi.fn(),
+  },
+}));
 vi.mock("@/services/vivasenseApiClient", () => ({ vivaSenseRequest: request }));
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: async () => ({ data: { session: null } }) } } }));
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: { auth: {
+    getSession: async () => ({ data: { session: auth.session }, error: null }),
+    refreshSession: async () => ({ data: { session: auth.refreshTo ? { access_token: auth.refreshTo } : null } }),
+    signOut: auth.signOut,
+  } },
+}));
 vi.mock("@/lib/geneticsUploadApi", () => ({ fileToBase64: vi.fn(async () => "QkFTRTY0") }));
 
 const R_INDEP = resultIndep as unknown as DescriptiveResult;
 const R_DEFAULT = resultDefault as unknown as DescriptiveResult;
 const yieldOf = (r: DescriptiveResult) => r.numeric.ungrouped.find((s) => s.variable === "GrainYield_t_ha") as VariableSummary;
 
-beforeEach(() => { request.mockReset(); });
+beforeEach(() => {
+  request.mockReset();
+  auth.session = { access_token: "session-token-1", user: { id: "u1" } };
+  auth.refreshTo = null;
+  auth.signOut.mockReset();
+});
 
 async function uploadAndConfigure() {
   request.mockResolvedValueOnce(preview);
@@ -65,6 +82,9 @@ describe("workspace", () => {
     await screen.findByTestId("descriptive-scope");
     const sent = request.mock.calls[1];
     expect(sent[0]).toBe("/basic-statistics/descriptive/analyze");
+    // every request carries the signed-in user's token; the server verifies it
+    expect(request.mock.calls[0][1].authToken).toBe("session-token-1");
+    expect(sent[1].authToken).toBe("session-token-1");
     const body = sent[1].jsonBody as DescriptiveRequest;
     expect(body.numeric_variables).toEqual([
       { name: "GrainYield_t_ha", unit: "t/ha", ratio_scale_confirmed: true },
@@ -113,6 +133,50 @@ describe("workspace", () => {
     expect(url).toBe("/basic-statistics/descriptive/export/xlsx");
     expect(init.jsonBody.expected_digest).toBe(R_INDEP.result_digest);
     expect(init.responseType).toBe("blob");
+    expect(init.authToken).toBe("session-token-1");
+    // the export column vocabulary: every on-screen column maps to backend export keys, nothing is dropped
+    const BACKEND_EXPORT_KEYS = ["n_total", "n_valid", "n_missing", "n_invalid", "n_nonfinite", "mean", "median", "mode",
+      "minimum", "maximum", "range", "variance", "sd", "se", "population_variance", "population_sd", "q1", "q3", "iqr",
+      "cv_percent", "skewness", "excess_kurtosis", "ci_lower", "ci_upper", "shapiro_w", "shapiro_p", "n_outliers"];
+    expect(init.jsonBody.presentation.columns.every((k: string) => BACKEND_EXPORT_KEYS.includes(k))).toBe(true);
+    expect(init.jsonBody.presentation.columns).toEqual(expect.arrayContaining(["ci_lower", "ci_upper"]));
+  });
+
+  it("sends nothing without a session and asks the user to sign in", async () => {
+    await uploadAndConfigure();
+    auth.session = null;                          // session lost after the preview
+    const before = request.mock.calls.length;
+    fireEvent.click(screen.getByTestId("descriptive-run"));
+    expect(await screen.findByTestId("descriptive-error")).toHaveTextContent(/Sign in again/);
+    expect(request.mock.calls.length).toBe(before);
+    expect(screen.queryByTestId("descriptive-scope")).not.toBeInTheDocument();
+  });
+
+  it("an expired session is refreshed once and the request retried with the new token", async () => {
+    await uploadAndConfigure();
+    auth.refreshTo = "session-token-2";
+    request.mockRejectedValueOnce(new Error("Your VivaSense session is invalid or has expired. Please sign in again."));
+    request.mockResolvedValueOnce(R_DEFAULT);
+    fireEvent.click(screen.getByTestId("descriptive-run"));
+    await screen.findByTestId("descriptive-scope");
+    expect(request.mock.calls.at(-1)![1].authToken).toBe("session-token-2");
+    expect(auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("a revoked session that cannot be refreshed signs the user out (the guard then shows sign-in)", async () => {
+    await uploadAndConfigure();
+    request.mockRejectedValueOnce(new Error("Your VivaSense session is invalid or has expired. Please sign in again."));
+    fireEvent.click(screen.getByTestId("descriptive-run"));
+    expect(await screen.findByTestId("descriptive-error")).toHaveTextContent(/expired/);
+    expect(auth.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it("other server errors do not touch the session", async () => {
+    await uploadAndConfigure();
+    request.mockRejectedValueOnce(new Error("The cross-tabulation r × c would have 25000000 cells; the limit is 10000."));
+    fireEvent.click(screen.getByTestId("descriptive-run"));
+    expect(await screen.findByTestId("descriptive-error")).toHaveTextContent(/limit is 10000/);
+    expect(auth.signOut).not.toHaveBeenCalled();
   });
 
   it("surfaces backend validation errors instead of results", async () => {

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   analyseDescriptive, defaultOptions, DEFAULT_VISIBLE, downloadBlob, exportDescriptive, fileTypeOf, previewDataset,
-  SAMPLE_DATASETS, show, showP, summaryCell, SUMMARY_COLUMNS,
+  SAMPLE_DATASETS, show, showP, summaryCell, SUMMARY_COLUMNS, exportColumns,
   type CsvTable, type DescriptiveOptions, type DescriptiveRequest, type DescriptiveResult, type ExportFormat,
   type FileType, type PreviewResponse, type VariableSummary,
 } from "@/lib/descriptiveStatistics";
@@ -267,7 +267,7 @@ export function DescriptiveStatisticsWorkspace() {
     setError(null);
     try {
       const blob = await exportDescriptive(fmt, request, result.result_digest,
-        { decimals, columns: SUMMARY_COLUMNS.filter((c) => visible.has(c.key)).map((c) => c.key), table: csvTable });
+        { decimals, columns: exportColumns(SUMMARY_COLUMNS.filter((c) => visible.has(c.key)).map((c) => c.key)), table: csvTable });
       const suffix = fmt === "csv" ? `_${csvTable}.csv` : fmt === "xlsx" ? ".xlsx" : ".docx";
       downloadBlob(blob, `VivaSense_Descriptive_Statistics${suffix}`);
     } catch (err) {

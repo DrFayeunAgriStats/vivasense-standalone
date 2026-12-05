@@ -1,6 +1,8 @@
 {
-  "when": "2026-12-05T14:29:33.798Z",
+  "when": "2026-12-05T18:58:22.590Z",
   "ui": "http://localhost:5173",
+  "api": "http://127.0.0.1:8111",
+  "mode": "real app (auth guard, navigation, module route)",
   "results": [
     {
       "name": "maize preview: 23 rows × 9 columns",
@@ -73,24 +75,24 @@
       "detail": "Histogram of GrainYield_t_ha with 6 bins; counts 1, 0, 5, 3, 5, 6. | Boxplot of GrainYield_t_ha. All rows: median 4.785, quartiles 4.130 to 5.180, 0 flagged. | Gaussian kernel density estimate of GrainYield_t_ha, bandwidth 0.3580. | Normal Q–Q plot of 20 raw values of GrainYield_t_ha. | Boxplot of G"
     },
     {
-      "name": "xlsx export downloaded (15907 bytes, valid signature)",
+      "name": "xlsx export downloaded (16406 bytes, valid signature)",
       "ok": true,
       "detail": "\"PK\\u0003\""
     },
     {
-      "name": "docx export downloaded (169980 bytes, valid signature)",
+      "name": "docx export downloaded (170306 bytes, valid signature)",
       "ok": true,
       "detail": "\"PK\\u0003\""
     },
     {
-      "name": "csv export downloaded (654 bytes, valid signature)",
+      "name": "csv export downloaded (714 bytes, valid signature)",
       "ok": true,
       "detail": "\"﻿\""
     },
     {
       "name": "CSV export carries the result digest and the R-reference mean at full precision",
       "ok": true,
-      "detail": "﻿# VivaSense Descriptive Statistics v1.0 — summary\r\n# Result digest: sha256:546b5180c3243aa8d148048e917b872873288f364af3a9584581a77a30dabec1\r\n# Empty cells are statistics that are unavailable; reasons"
+      "detail": "﻿# VivaSense Descriptive Statistics v1.0 — summary\r\n# Result digest: sha256:9d545a4cdb81f4dff96278033b7b74aef60d89896837a91b60a9f035c1242ae3\r\n# Empty cells are statistics that are unavailable; reasons"
     },
     {
       "name": "Ask VivaSense quotes flagged row 8 and says values were not removed",
@@ -159,6 +161,86 @@
     },
     {
       "name": "no page errors (mobile)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "auth guard: signed-out visit to the module redirects to sign-in with next=module",
+      "ok": true,
+      "detail": "http://localhost:5173/auth?next=%2Fbasic-statistics%2Fdescriptive"
+    },
+    {
+      "name": "auth guard: no analysis request was sent while signed out",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "wrong password: stays on the sign-in page with an error",
+      "ok": true,
+      "detail": "http://localhost:5173/auth?next=%2Fbasic-statistics%2Fdescriptive"
+    },
+    {
+      "name": "after sign-in the user returns to the module route",
+      "ok": true,
+      "detail": "http://localhost:5173/basic-statistics/descriptive"
+    },
+    {
+      "name": "every module request carried a bearer token",
+      "ok": true,
+      "detail": "[\"Bearer eyJhb\",\"Bearer eyJhb\"]"
+    },
+    {
+      "name": "global Ask VivaSense on the module page: CV answer is descriptive, not experimental-error CV",
+      "ok": true,
+      "detail": "Ask VivaSense\n\nVerified statistical explanations and navigation help, not an AI tutor. Please keep dataset values out of your question.\n\nWhen should I use LSD instead of Tukey?\nWhat does CV% tell me?\nGenerate a field layout\nRun General Correlation\nPrepare or upload data\nMap a split-plot design\nChoos"
+    },
+    {
+      "name": "revoked session: server returns 401, refresh is refused, the user is signed out and sent to sign-in with next=module",
+      "ok": true,
+      "detail": "http://localhost:5173/auth?next=%2Fbasic-statistics%2Fdescriptive"
+    },
+    {
+      "name": "after signing in again the analysis runs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors (auth scenarios)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "transient failure: message shown, no results displayed",
+      "ok": true,
+      "detail": "The server is processing other descriptive analyses. Please try again shortly."
+    },
+    {
+      "name": "retry after the failure produces results and clears the error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors (error recovery)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "frontend flag off: no Descriptive Statistics link in the app",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "frontend flag off: the module route does not render the module",
+      "ok": true,
+      "detail": "http://localhost:5174/basic-statistics/descriptive"
+    },
+    {
+      "name": "backend flag off (frontend on): server refuses with MODULE_DISABLED, shown to the user",
+      "ok": true,
+      "detail": "Descriptive Statistics v1.0 is not enabled on this server."
+    },
+    {
+      "name": "backend flag off: no results or preview shown",
       "ok": true,
       "detail": ""
     }

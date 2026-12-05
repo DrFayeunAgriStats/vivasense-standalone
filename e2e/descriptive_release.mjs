@@ -1,12 +1,18 @@
-// Browser test of the REAL Descriptive Statistics v1.0 UI against a REAL backend (uvicorn early_access_app:app,
-// VIVASENSE_DESCRIPTIVE_STATISTICS_V1=true). Displayed numbers are compared with the INDEPENDENT base-R
-// reference (validation/descriptive/reference_results.csv), not with the backend's own output.
-// Usage: UI=http://localhost:5173 VAL=<backend>/validation/descriptive node e2e/descriptive_release.mjs
+// Browser test of the REAL VivaSense app (not a harness): sign-in page, VivaSenseAuthGuard, sidebar / workspace-card
+// navigation and the /basic-statistics/descriptive route, against a REAL backend (uvicorn early_access_app:app with
+// VIVASENSE_DESCRIPTIVE_STATISTICS_V1=true and server-side authentication). Sign-in uses the Supabase Auth test double
+// (genetics-module/descriptive_auth_stub.py), which the backend also calls to verify every token.
+// Displayed numbers are compared with the INDEPENDENT base-R reference (validation/descriptive/reference_results.csv).
+// Usage: UI=http://localhost:5173 API=http://127.0.0.1:8111 AUTH=http://127.0.0.1:8199 VAL=<backend>/validation/descriptive \
+//        [UI_FLAG_OFF=http://localhost:5174] [UI_BACKEND_OFF=http://localhost:5175] node e2e/descriptive_release.mjs
 import { createRequire } from "node:module";
 import fs from "node:fs"; import path from "node:path";
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
 const UI = process.env.UI ?? "http://localhost:5173", VAL = process.env.VAL;
+const API = process.env.API ?? "http://127.0.0.1:8111", AUTH = process.env.AUTH ?? "http://127.0.0.1:8199";
+const EMAIL = "e2e.researcher@example.org", PASSWORD = "correct-horse-battery";
+const MODULE = "/basic-statistics/descriptive";
 const OUT = path.resolve("e2e/out/descriptive"); fs.mkdirSync(OUT, { recursive: true });
 const results = []; const check = (n, ok, d = "") => { results.push({ name: n, ok: !!ok, detail: String(d).slice(0, 300) }); console.log(`${ok ? "PASS" : "FAIL"}  ${n}${ok ? "" : "  -> " + String(d).slice(0, 300)}`); };
 const REF = new Map();
@@ -19,14 +25,47 @@ const ref = (c, s, v, st) => { const x = REF.get(`${c}|${s}|${v}|${st}`); if (x 
 const BAD = /(?<!')\b(NaN|Infinity|undefined|null|\[object Object\])\b(?!')/;
 const FORBIDDEN = /good precision|acceptable precision|is normally distributed|ready for (ANOVA|genetic)|outliers? (were|was) removed|reliable trait/i;
 
+// Pre-existing, unrelated warning (present at baseline cbcc4f0 with the module flag OFF): the Research Workspace
+// header renders a <Skeleton> <div> inside a <p> while loading (WorkspaceV3Dashboard). Not changed by this module.
+const KNOWN_PREEXISTING = /cannot be a descendant of <%s>|cannot contain a nested %s/;
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? undefined });
-async function open(ctxOpts = { viewport: { width: 1400, height: 1800 } }) {
-  const ctx = await browser.newContext({ ...ctxOpts, acceptDownloads: true }); const page = await ctx.newPage();
-  const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
-  page.on("console", (m) => { if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errors.push(m.text()); });
-  page.on("response", (r) => { if (r.status() >= 400 && !r.url().endsWith("/favicon.ico")) errors.push(`HTTP ${r.status()} ${r.url()}`); });
-  await page.goto(`${UI}/e2e/descriptive.html`); await page.getByTestId("descriptive-workspace").waitFor();
-  return { page, errors, close: () => ctx.close() };
+
+async function newPage(ctxOpts, base = UI, { expectedHttpErrors = [] } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 1800 }, ...ctxOpts, acceptDownloads: true });
+  const page = await ctx.newPage();
+  const errors = [], apiCalls = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => { if (m.type() === "error" && !m.text().startsWith("Failed to load resource") && !KNOWN_PREEXISTING.test(m.text())) errors.push(m.text()); });
+  page.on("request", (r) => { if (r.url().includes(MODULE) && r.method() === "POST") apiCalls.push({ url: r.url(), auth: r.headers()["authorization"] ?? null }); });
+  page.on("response", (r) => {
+    if (r.status() >= 400 && !r.url().endsWith("/favicon.ico") && !expectedHttpErrors.some((re) => re.test(`${r.status()} ${r.url()}`))) errors.push(`HTTP ${r.status()} ${r.url()}`);
+  });
+  return { ctx, page, errors, apiCalls, base, close: () => ctx.close() };
+}
+
+async function signIn(page, email = EMAIL, password = PASSWORD) {
+  await page.locator('input[type="email"]').first().fill(email);
+  await page.locator('input[type="password"]').first().fill(password);
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
+}
+
+/** Real app: go to the workspace, get redirected to sign-in, sign in, then open the module from the app's own navigation. */
+async function open(ctxOpts = {}, opts = {}) {
+  const s = await newPage(ctxOpts, opts.base ?? UI, opts);
+  const { page } = s;
+  await page.goto(`${s.base}/workspace`);
+  await page.waitForURL(/\/auth\?next=/);
+  await signIn(page);
+  await page.waitForURL(/\/workspace/);
+  if (ctxOpts.isMobile) {
+    await page.getByRole("link", { name: /Open Descriptive Statistics/ }).click();     // workspace card
+  } else {
+    await page.getByTestId("nav-descriptive-statistics").first().click();              // sidebar
+  }
+  await page.waitForURL(new RegExp(MODULE));
+  await page.getByTestId("descriptive-workspace").waitFor();
+  return s;
 }
 const text = (p) => p.locator("body").innerText();
 async function rowText(page, testid, label) { return page.getByTestId(testid).locator("tr", { hasText: label }).first().innerText(); }
@@ -167,8 +206,107 @@ async function rowText(page, testid, label) { return page.getByTestId(testid).lo
   await close();
 }
 
+// 6. Auth guard, sign-in errors, token on every request
+{
+  const s = await newPage({}, UI, { expectedHttpErrors: [/^400 .*\/auth\/v1\/token/] });
+  const { page, errors, apiCalls } = s;
+  await page.goto(`${UI}${MODULE}`);
+  await page.waitForURL(/\/auth\?next=/);
+  check("auth guard: signed-out visit to the module redirects to sign-in with next=module",
+    decodeURIComponent(new URL(page.url()).search).includes(`next=${MODULE}`), page.url());
+  check("auth guard: no analysis request was sent while signed out", apiCalls.length === 0, JSON.stringify(apiCalls));
+  await signIn(page, EMAIL, "wrong-password");
+  await page.getByText(/Invalid email or password|Invalid login credentials/).waitFor();
+  check("wrong password: stays on the sign-in page with an error", page.url().includes("/auth"), page.url());
+  await page.screenshot({ path: `${OUT}/09_auth_redirect_error.png`, fullPage: true });
+  await signIn(page);
+  await page.waitForURL(new RegExp(MODULE));
+  await page.getByTestId("descriptive-workspace").waitFor();
+  check("after sign-in the user returns to the module route", page.url().endsWith(MODULE), page.url());
+  await page.getByTestId("descriptive-sample").selectOption("maize");
+  await page.getByTestId("descriptive-preview-dims").waitFor();
+  await page.getByTestId("descriptive-run").click();
+  await page.getByTestId("descriptive-summary").waitFor({ timeout: 60000 });
+  check("every module request carried a bearer token", apiCalls.length >= 2 && apiCalls.every((c) => /^Bearer ey/.test(c.auth ?? "")), JSON.stringify(apiCalls.map((c) => c.auth?.slice(0, 12))));
+  // the global Ask VivaSense dialog answers descriptively on this page
+  await page.getByRole("button", { name: "Ask VivaSense" }).click();
+  await page.getByLabel("Your support question").fill("What does the CV mean here?");
+  await page.getByLabel("Your support question").press("Enter");
+  const dlg = await page.getByRole("dialog").innerText();
+  check("global Ask VivaSense on the module page: CV answer is descriptive, not experimental-error CV", /not the experimental-error CV|not experimental-error CV/i.test(dlg), dlg.slice(0, 300));
+  await page.screenshot({ path: `${OUT}/10_global_ask.png`, fullPage: true });
+  await page.keyboard.press("Escape");
+
+  // 7. Session revoked server-side: the backend refuses; the user is told; signing in again recovers
+  await fetch(`${AUTH}/__e2e/revoke?sub=00000000-0000-4000-8000-0000000000e2`, { method: "POST" });
+  s.errors.length = 0;
+  page.removeAllListeners("response");
+  page.on("response", (r) => { if (r.status() >= 400 && !/\/auth\/v1\/|descriptive\/analyze/.test(r.url())) errors.push(`HTTP ${r.status()} ${r.url()}`); });
+  let status401 = false; page.on("response", (r) => { if (r.url().endsWith(`${MODULE}/analyze`) && r.status() === 401) status401 = true; });
+  await page.getByTestId("descriptive-run").click();
+  await page.waitForURL(/\/auth\?next=/, { timeout: 30000 });
+  check("revoked session: server returns 401, refresh is refused, the user is signed out and sent to sign-in with next=module",
+    status401 && decodeURIComponent(page.url()).includes(`next=${MODULE}`), page.url());
+  await page.screenshot({ path: `${OUT}/11_session_revoked.png`, fullPage: true });
+  await signIn(page);
+  await page.waitForURL(new RegExp(MODULE));
+  await page.getByTestId("descriptive-sample").selectOption("maize");
+  await page.getByTestId("descriptive-preview-dims").waitFor();
+  await page.getByTestId("descriptive-run").click();
+  await page.getByTestId("descriptive-summary").waitFor({ timeout: 60000 });
+  check("after signing in again the analysis runs", true);
+  check("no page errors (auth scenarios)", errors.filter((e) => !/401|Unauthorized/.test(e)).length === 0, errors.join(";"));
+  await s.close();
+}
+
+// 8. Error recovery: a transient server failure is shown, nothing stale is displayed, and a retry succeeds
+{
+  const { page, errors, close } = await open({}, { expectedHttpErrors: [/^503 .*\/analyze$/] });
+  let failed = false;
+  await page.route(`**${MODULE}/analyze`, async (route) => {
+    if (!failed) { failed = true; return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: { error: "BUSY", message: "The server is processing other descriptive analyses. Please try again shortly." } }) }); }
+    return route.continue();
+  });
+  await page.getByTestId("descriptive-sample").selectOption("maize");
+  await page.getByTestId("descriptive-preview-dims").waitFor();
+  await page.getByTestId("descriptive-run").click();
+  const e = await page.getByTestId("descriptive-error").innerText({ timeout: 30000 });
+  check("transient failure: message shown, no results displayed", /try again/i.test(e) && (await page.getByTestId("descriptive-summary").count()) === 0, e);
+  await page.getByTestId("descriptive-run").click();
+  await page.getByTestId("descriptive-summary").waitFor({ timeout: 60000 });
+  check("retry after the failure produces results and clears the error", (await page.getByTestId("descriptive-error").count()) === 0);
+  check("no page errors (error recovery)", errors.length === 0, errors.join(";"));
+  await close();
+}
+
+// 9. Flags fail closed
+if (process.env.UI_FLAG_OFF) {
+  const { page, close } = await newPage({}, process.env.UI_FLAG_OFF);
+  await page.goto(`${process.env.UI_FLAG_OFF}/workspace`);
+  await page.waitForURL(/\/auth\?next=/);
+  await signIn(page);
+  await page.waitForURL(/\/workspace/);
+  await page.waitForTimeout(1500);
+  check("frontend flag off: no Descriptive Statistics link in the app", (await page.getByTestId("nav-descriptive-statistics").count()) === 0
+        && (await page.getByRole("link", { name: /Open Descriptive Statistics/ }).count()) === 0);
+  await page.goto(`${process.env.UI_FLAG_OFF}${MODULE}`);
+  await page.waitForTimeout(1500);
+  check("frontend flag off: the module route does not render the module", (await page.getByTestId("descriptive-workspace").count()) === 0, page.url());
+  await page.screenshot({ path: `${OUT}/12_frontend_flag_off.png`, fullPage: true });
+  await close();
+}
+if (process.env.UI_BACKEND_OFF) {
+  const { page, close } = await open({}, { base: process.env.UI_BACKEND_OFF, expectedHttpErrors: [/^403 /] });
+  await page.getByTestId("descriptive-sample").selectOption("maize");
+  const e = await page.getByTestId("descriptive-error").innerText({ timeout: 30000 });
+  check("backend flag off (frontend on): server refuses with MODULE_DISABLED, shown to the user", /not enabled/i.test(e), e);
+  check("backend flag off: no results or preview shown", (await page.getByTestId("descriptive-preview-dims").count()) === 0);
+  await page.screenshot({ path: `${OUT}/13_backend_flag_off.png`, fullPage: true });
+  await close();
+}
+
 await browser.close();
-fs.writeFileSync(path.join(OUT, "results.json"), JSON.stringify({ when: new Date().toISOString(), ui: UI, results }, null, 2));
+fs.writeFileSync(path.join(OUT, "results.json"), JSON.stringify({ when: new Date().toISOString(), ui: UI, api: API, mode: "real app (auth guard, navigation, module route)", results }, null, 2));
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);
 process.exit(failed ? 1 : 0);
