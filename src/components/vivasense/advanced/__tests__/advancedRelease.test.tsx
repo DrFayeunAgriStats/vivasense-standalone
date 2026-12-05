@@ -8,22 +8,31 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSessio
 afterEach(() => vi.unstubAllEnvs());
 const ctx = { file: new File(["x"], "d.csv"), base64Content: "", fileType: "csv", genotypeColumn: "G", repColumn: "rep", environmentColumn: "E",
               availableTraitColumns: ["Yield", "Height"], mode: "multi", datasetToken: "tok" } as never;
-const UNREVIEWED = ["blup", "cluster", "path-analysis", "selection-index", "trait-association"] as const;
+const UNREVIEWED = ["blup", "cluster", "selection-index", "trait-association"] as const;
 
 describe("module gating (fail closed)", () => {
   it("everything is closed by default", () => {
-    for (const id of ["pca", "stability", ...UNREVIEWED] as const) expect(isAdvancedMethodReady(id)).toBe(false);
+    for (const id of ["pca", "stability", "path-analysis", ...UNREVIEWED] as const) expect(isAdvancedMethodReady(id)).toBe(false);
   });
-  it("only PCA and stability can be opened, each by its own flag", () => {
+  it("PCA and stability can each be opened by their own flag", () => {
     vi.stubEnv("VITE_ADVANCED_PCA_BETA", "true");
     expect(isAdvancedMethodReady("pca")).toBe(true);
     expect(isAdvancedMethodReady("stability")).toBe(false);
     vi.stubEnv("VITE_ADVANCED_STABILITY_BETA", "true");
     expect(isAdvancedMethodReady("stability")).toBe(true);
   });
-  it("the five unreviewed methods cannot be opened by any flag, a deep link or a click", () => {
+  it("opens Path Analysis with its own flag", () => {
+    vi.stubEnv("VITE_ADVANCED_PATH_ANALYSIS_BETA", "true");
+    expect(isAdvancedMethodReady("path-analysis")).toBe(true);
+    expect(isAdvancedMethodReady("pca")).toBe(false);
+    expect(isAdvancedMethodReady("stability")).toBe(false);
+    render(<AdvancedAnalysisDashboard datasetContext={ctx} initialModule="path-analysis" embedded />);
+    expect(screen.getByRole("button", { name: "Run Path Analysis" })).toBeTruthy();
+  });
+  it("the four unreviewed methods cannot be opened by any flag, a deep link or a click", () => {
     vi.stubEnv("VITE_ADVANCED_PCA_BETA", "true"); vi.stubEnv("VITE_ADVANCED_STABILITY_BETA", "true");
     vi.stubEnv("VITE_ADVANCED_BETA_PRODUCTION", "true"); vi.stubEnv("VITE_ADVANCED_BLUP_BETA", "true");
+    vi.stubEnv("VITE_ADVANCED_PATH_ANALYSIS_BETA", "true");
     for (const id of UNREVIEWED) expect(isAdvancedMethodReady(id)).toBe(false);
     for (const id of UNREVIEWED) {
       const { container, unmount } = render(<AdvancedAnalysisDashboard datasetContext={ctx} initialModule={id} embedded />);

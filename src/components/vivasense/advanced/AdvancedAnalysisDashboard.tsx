@@ -85,9 +85,7 @@ const MODULES: {
 
 /**
  * Production research-beta module readiness. All methods default CLOSED.
- * Five unreviewed methods have no public activation path in this release.
- * PCA and stability require their own separately reviewed build-time toggles
- * and a compatible corrected production backend before activation.
+ * Each available method requires its own build-time toggle.
  */
 function BetaBanner() {
   return (
@@ -101,6 +99,7 @@ function BetaBanner() {
 export function isAdvancedMethodReady(id: AdvancedModuleId | null): boolean {
   if (id === "pca") return import.meta.env.VITE_ADVANCED_PCA_BETA === "true";
   if (id === "stability") return import.meta.env.VITE_ADVANCED_STABILITY_BETA === "true";
+  if (id === "path-analysis") return import.meta.env.VITE_ADVANCED_PATH_ANALYSIS_BETA === "true";
   return false;
 }
 
