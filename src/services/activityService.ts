@@ -7,6 +7,7 @@ export function activityModule(url: string): string | null {
   const parsed = new URL(url, "https://vivasensestat.com");
   const path = parsed.pathname;
   if (path.startsWith("/field-layout/")) return "field_layout";
+  if (path.includes("/generation-mean")) return "generation_mean_analysis";
   if (path.startsWith("/basic-statistics/descriptive")) return "descriptive_statistics";
   if (path.includes("correlation")) return "correlation";
   if (path.includes("regression")) return "regression";
