@@ -45,9 +45,19 @@ function ExperimentalComparison({ js }: { js: NonNullable<GmaGroupResult["joint_
   const exp = js.experimental_small_sample!;
   const assumptions = (a?: string | string[]) => (Array.isArray(a) ? a.join("; ") : a ?? "");
   const rows: { method: string; stat: string; df: string; p?: number; status: string; notes: string }[] = [
-    { method: "Cavalli joint scaling test (classical)", stat: `χ² = ${fmt(js.statistic)}`, df: String(js.df ?? "—"), p: js.p_value,
-      status: "Classical reference method — primary comparison; approximate inference.",
-      notes: "Generation variances treated as known; chi-square reference." },
+    (() => {
+      const asF = js.df2 != null && js.F != null;
+      return {
+        method: "Cavalli joint scaling test (classical)",
+        stat: asF ? `F = Q/q = ${fmt(js.F)}` : `χ² = ${fmt(js.statistic)}`,
+        df: asF ? `${js.df}, ${js.df2}` : String(js.df ?? "—"),
+        p: js.p_value,
+        status: "Classical reference method — primary comparison; approximate inference.",
+        notes: asF
+          ? `Pooled residual variance F reference (exact under normality). Q = ${fmt(js.statistic)}, q = ${js.df}.`
+          : "Generation variances treated as known; chi-square reference.",
+      };
+    })(),
   ];
   const wj = exp.welch_james;
   if (wj?.available) rows.push({ method: wj.method ?? "Welch–James approximate F", stat: `F = ${fmt(wj.F)}`,
@@ -197,7 +207,11 @@ export function GmaResults({ result, alpha }: { result: GmaResponse; alpha: numb
             <ul className="list-disc space-y-1 pl-5 text-sm">
               <li>Scales significant after Holm adjustment (family of four scales, α = {alpha}): {(g.scaling_tests?.tests ?? []).filter((t) => t.available && (t.significant_family ?? t.significant_holm)).map((t) => t.scale).join(", ") || "none"}</li>
               <li>Scales significant individually (unadjusted): {(g.scaling_tests?.tests ?? []).filter((t) => t.available && t.significant).map((t) => t.scale).join(", ") || "none"}</li>
-              <li>Joint scaling test: {g.joint_scaling_test?.available ? `χ² = ${fmt(g.joint_scaling_test.statistic)}, df = ${g.joint_scaling_test.df}, p = ${pfmt(g.joint_scaling_test.p_value)}` : g.joint_scaling_test?.reason}</li>
+              <li>Joint scaling test: {g.joint_scaling_test?.available
+                ? (g.joint_scaling_test.df2 != null && g.joint_scaling_test.F != null
+                    ? `F = Q/q = ${fmt(g.joint_scaling_test.F)} on (${g.joint_scaling_test.df}, ${g.joint_scaling_test.df2}) df, p = ${pfmt(g.joint_scaling_test.p_value)} (Q = ${fmt(g.joint_scaling_test.statistic)}; pooled residual variance)`
+                    : `χ² = ${fmt(g.joint_scaling_test.statistic)}, df = ${g.joint_scaling_test.df}, p = ${pfmt(g.joint_scaling_test.p_value)}`)
+                : g.joint_scaling_test?.reason}</li>
               <li>{g.epistasis_type?.message}</li>
             </ul>
           )}
@@ -273,7 +287,15 @@ export function GmaResults({ result, alpha }: { result: GmaResponse; alpha: numb
             <div key={m.model}>
               <Badge variant="outline">Exploratory — not confirmatory</Badge>
               {m.status === "ok" && m.estimates ? (
-                <EstimatesTable confPct={confPct} estimates={m.estimates} caption={`Reduced model (${m.model}); residual df ${m.residual_df}${m.goodness_of_fit?.available ? `, χ² = ${fmt(m.goodness_of_fit.statistic)}, p = ${pfmt(m.goodness_of_fit.p_value)}` : ""}. Do not select a model solely because its p-value exceeds 0.05.`} />
+                <EstimatesTable confPct={confPct} estimates={m.estimates} caption={(() => {
+                  const gof = m.goodness_of_fit;
+                  if (!gof?.available) return `Reduced model (${m.model}); residual df ${m.residual_df}. Do not select a model solely because its p-value exceeds 0.05.`;
+                  const gofAny = gof as { df2?: number; F?: number };
+                  const stat = gofAny.df2 != null && gofAny.F != null
+                    ? `F = Q/q = ${fmt(gofAny.F)} on (${gof.df}, ${gofAny.df2}) df`
+                    : `χ² = ${fmt(gof.statistic)}`;
+                  return `Reduced model (${m.model}); residual df ${m.residual_df}, ${stat}, p = ${pfmt(gof.p_value)}. Do not select a model solely because its p-value exceeds 0.05.`;
+                })()} />
               ) : <p className="text-sm">{m.model}: {m.reason}</p>}
             </div>
           ))}
@@ -281,8 +303,12 @@ export function GmaResults({ result, alpha }: { result: GmaResponse; alpha: numb
 
         <TabsContent value="model" className="space-y-3">
           {g.joint_scaling_test?.available ? (
-            <div className="text-sm">
-              <p>Cavalli joint scaling test: χ² = {fmt(g.joint_scaling_test.statistic)} on {g.joint_scaling_test.df} df, p = {pfmt(g.joint_scaling_test.p_value)}.</p>
+            <div className="text-sm" data-testid="gma-joint-model-adequacy">
+              {g.joint_scaling_test.df2 != null && g.joint_scaling_test.F != null ? (
+                <p>Cavalli joint scaling test, pooled residual variance: F = Q/q = {fmt(g.joint_scaling_test.F)} on ({g.joint_scaling_test.df}, {g.joint_scaling_test.df2}) df, p = {pfmt(g.joint_scaling_test.p_value)} (Q = {fmt(g.joint_scaling_test.statistic)}).</p>
+              ) : (
+                <p>Cavalli joint scaling test: χ² = {fmt(g.joint_scaling_test.statistic)} on {g.joint_scaling_test.df} df, p = {pfmt(g.joint_scaling_test.p_value)}.</p>
+              )}
               <p className="mt-1">{g.joint_scaling_test.conclusion}</p>
               <p className="mt-1 text-xs text-muted-foreground">{g.joint_scaling_test.reference_distribution}</p>
             </div>

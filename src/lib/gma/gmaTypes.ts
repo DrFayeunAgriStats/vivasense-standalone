@@ -126,12 +126,16 @@ export interface GmaGoodnessOfFit {
   available: boolean;
   statistic?: number;
   df?: number;
+  /** Denominator df when the engine uses the pooled-residual F = Q/q reference (common residual df of the pooled residual variance). */
+  df2?: number;
+  /** F statistic = Q / q, set when df2 is set. Distinct from `statistic`, which is always Q. */
+  F?: number;
   p_value?: number;
   significant?: boolean;
   reason?: string;
   reference_distribution?: string;
   conclusion?: string;
-  /** Set when the classical chi-square reference is known to be liberal (small per-generation df). */
+  /** Set when the classical chi-square reference is known to be liberal (small per-generation df and estimated per-generation variances). */
   small_sample_warning?: string;
   experimental_small_sample?: GmaExperimentalJoint;
 }

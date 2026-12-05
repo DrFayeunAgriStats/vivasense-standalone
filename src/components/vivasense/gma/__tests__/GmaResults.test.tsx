@@ -97,6 +97,26 @@ describe("GmaResults", () => {
     expect(screen.queryByTestId("gma-experimental-comparison")).toBeNull();
   });
 
+  it("renders F = Q/q with (q, nu) df when the engine used the pooled-residual F reference (post-GMA-03 review)", async () => {
+    const asF = JSON.parse(JSON.stringify(result));
+    const js = asF.results[0].joint_scaling_test;
+    const q = js.df;
+    js.df2 = 12;
+    js.F = js.statistic / q;
+    js.reference_distribution = "F(" + q + ", 12): Q/q with the common residual df of the pooled residual variance (exact under normality)";
+    render(<GmaResults result={asF as unknown as GmaResponse} alpha={0.05} />);
+    // Overview tab
+    const panel = screen.getByRole("tabpanel");
+    expect(panel.textContent).toMatch(/F = Q\/q = [0-9]/);
+    expect(panel.textContent).toMatch(new RegExp(`\\(${q}, 12\\) df`));
+    // Model adequacy tab
+    await userEvent.click(screen.getByRole("tab", { name: "Model Adequacy" }));
+    const adequacy = await screen.findByTestId("gma-joint-model-adequacy");
+    expect(adequacy).toHaveTextContent(/pooled residual variance/);
+    expect(adequacy).toHaveTextContent(/F = Q\/q =/);
+    expect(adequacy).not.toHaveTextContent(/χ² =/);
+  });
+
   it("heterosis tab renders the intersection-union test row and labels better-parent heterosis as descriptive (Phase IV, GMA-05)", async () => {
     const withIUT = JSON.parse(JSON.stringify(result));
     const bph = withIUT.results[0].heterosis.better_parent_heterosis;

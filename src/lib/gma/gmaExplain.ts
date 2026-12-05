@@ -108,9 +108,12 @@ export function explainGmaResult(r: GmaGroupResult, alpha: number): VerifiedStat
   } else {
     paragraphs.push(`No scale differs from zero at α = ${alpha}. This is insufficient evidence of departure from the additive–dominance model; it does not show that epistasis is absent.`);
   }
-  const js = r.joint_scaling_test;
+  const js = r.joint_scaling_test as (typeof r.joint_scaling_test & { df2?: number; F?: number }) | undefined;
   if (js?.available) {
-    paragraphs.push(`Joint scaling test: χ² = ${num(js.statistic)} on ${js.df} df, p ${pv(js.p_value)}. ${js.conclusion ?? ""}`);
+    const line = js.df2 != null && js.F != null
+      ? `Joint scaling test (pooled residual variance): F = Q/q = ${num(js.F)} on (${js.df}, ${js.df2}) df, p ${pv(js.p_value)} (Q = ${num(js.statistic)}; F reference is exact under normality).`
+      : `Joint scaling test: χ² = ${num(js.statistic)} on ${js.df} df, p ${pv(js.p_value)}.`;
+    paragraphs.push(`${line} ${js.conclusion ?? ""}`.trim());
   }
   const six = r.six_parameter;
   if (six?.status === "ok" && six.estimates) {
