@@ -168,7 +168,7 @@ export function GenerationMeanAnalysis() {
               <p className="font-medium">Simulated teaching datasets</p>
               <p className="text-xs text-muted-foreground">Simulated with documented coefficients and seeds; not published experimental data.</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                {examples.map((ex) => <Button key={ex.id} size="sm" variant="outline" disabled={busy} onClick={() => onExample(ex.id)}>{ex.title}</Button>)}
+                {examples.map((ex) => <Button key={ex.id} size="sm" variant="outline" disabled={busy} onClick={() => onExample(ex.id)} className="h-auto max-w-full whitespace-normal py-1.5 text-left">{ex.title}</Button>)}
               </div>
             </div>
             <div>
@@ -185,9 +185,9 @@ export function GenerationMeanAnalysis() {
         <Card>
           <CardHeader><CardTitle className="text-lg">Step 2 — Map data</CardTitle><p className="text-xs text-muted-foreground">Source: {source}</p></CardHeader>
           <CardContent className="space-y-4 text-sm">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {(["raw", "summary"] as GmaMode[]).map((m) => (
-                <Button key={m} size="sm" variant={mode === m ? "default" : "outline"} onClick={() => setMode(m)}>
+                <Button key={m} size="sm" variant={mode === m ? "default" : "outline"} onClick={() => setMode(m)} className="h-auto whitespace-normal py-1.5 text-left">
                   {m === "raw" ? "Mode A — raw observations" : "Mode B — summary statistics"}
                 </Button>
               ))}
@@ -250,10 +250,11 @@ export function GenerationMeanAnalysis() {
                   <SelectTrigger aria-label="Uncertainty source"><SelectValue placeholder="Select" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value={NONE}>— choose —</SelectItem>
-                    <SelectItem value="per_generation_sample">Per-generation sample statistics (independent plants or units of each generation)</SelectItem>
-                    <SelectItem value="design_adjusted">Design-adjusted means and standard errors (e.g. from a blocked or replicated trial)</SelectItem>
+                    <SelectItem value="per_generation_sample">Per-generation sample statistics</SelectItem>
+                    <SelectItem value="design_adjusted">Design-adjusted means and standard errors</SelectItem>
                   </SelectContent>
                 </Select>
+                <p className="text-xs text-muted-foreground">Per-generation sample statistics: computed from independent plants or units of each generation. Design-adjusted: estimated from a fitted model of a blocked or replicated trial.</p>
                 {uncertaintySource === "design_adjusted" && (<>
                   <p className="text-xs text-muted-foreground">Design-adjusted means require standard errors (or variances of the mean) and the residual degrees of freedom from the fitted model; degrees of freedom are never derived from N. Adjusted means from one model are usually correlated. VivaSense v1.0 does not accept a covariance matrix through this form, so independence is not assumed: without your confirmation only descriptive results are reported.</p>
                   <label className="flex items-start gap-2" data-testid="gma-independence-confirm">
