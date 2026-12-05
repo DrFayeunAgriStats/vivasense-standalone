@@ -61,6 +61,19 @@ describe("server-decided GMA access (frontend is not the security boundary)", ()
     expect(await checkGmaAccess()).toBeNull();
   });
 
+  it("every call re-asks the server (Phase IV, audit GMA-11: no client-side cache)", async () => {
+    session.current = { access_token: "tok-admin" };
+    const body = { authorised: true, access_mode: "admin",
+      access_policy: "administrators_in_allowlist", user_id: "11111111-1111-1111-1111-111111111111" };
+    fetchMock.mockResolvedValueOnce(json(200, body)).mockResolvedValueOnce(json(200, body));
+    const r1 = await checkGmaAccess();
+    const r2 = await checkGmaAccess();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(r1).toMatchObject({ access_policy: "administrators_in_allowlist",
+      user_id: "11111111-1111-1111-1111-111111111111" });
+    expect(r2).toEqual(r1);
+  });
+
   it("VITE_GMA_ENABLED=false is a client kill switch", async () => {
     vi.stubEnv("VITE_GMA_ENABLED", "false");
     session.current = { access_token: "tok-admin" };

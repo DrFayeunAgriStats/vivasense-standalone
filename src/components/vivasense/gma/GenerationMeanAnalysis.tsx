@@ -63,8 +63,9 @@ export function GenerationMeanAnalysis({ experimentalAvailable = false }: { expe
   const [labels, setLabels] = useState<Record<string, string>>({});
   const [bcConfirmed, setBcConfirmed] = useState(false);
   const [assumptionsAck, setAssumptionsAck] = useState(false);
-  const [uncertaintySource, setUncertaintySource] = useState<"per_generation_sample" | "design_adjusted" | null>(null);
+  const [uncertaintySource, setUncertaintySource] = useState<"per_generation_sample" | "design_adjusted" | "known_external" | null>(null);
   const [independenceConfirmed, setIndependenceConfirmed] = useState(false);
+  const [designVarianceBasis, setDesignVarianceBasis] = useState<"pooled_residual" | "model_based" | null>(null);
   const [unitsConfirmed, setUnitsConfirmed] = useState(false);
   const [multiplicity, setMultiplicity] = useState<"holm" | "none">("holm");
   const [validation, setValidation] = useState<GmaValidationResponse | null>(null);
@@ -86,7 +87,7 @@ export function GenerationMeanAnalysis({ experimentalAvailable = false }: { expe
     setRecords(rows); setSource(label); setResult(null); setValidation(null); setError(null);
     const s = suggestMapping(Object.keys(rows[0] ?? {}));
     setMode(s.mode); setMapping(s.mapping); setTraits(s.traits); setUncertainty(s.uncertainty);
-    setUncertaintySource(null); setIndependenceConfirmed(false); setUnitsConfirmed(false);
+    setUncertaintySource(null); setIndependenceConfirmed(false); setDesignVarianceBasis(null); setUnitsConfirmed(false);
     setStep(1);
   };
 
@@ -107,6 +108,7 @@ export function GenerationMeanAnalysis({ experimentalAvailable = false }: { expe
       loadRecords(ex.records, `${ex.title} — ${ex.disclaimer}`);
       setMode(ex.mode); setMapping(ex.mapping); setTraits(ex.traits ?? []); setUncertainty(ex.uncertainty_type ?? null);
       setUncertaintySource(ex.uncertainty_source ?? null);
+      setDesignVarianceBasis(ex.design_variance_basis ?? null);
     } catch (e) { setError(gmaErrorMessage(e)); } finally { setBusy(false); }
   };
 
@@ -117,6 +119,7 @@ export function GenerationMeanAnalysis({ experimentalAvailable = false }: { expe
     scale_multiplicity: multiplicity,
     uncertainty_source: mode === "summary" ? uncertaintySource : null,
     design_independence_confirmed: mode === "summary" && uncertaintySource === "design_adjusted" ? independenceConfirmed : false,
+    design_variance_basis: mode === "summary" && uncertaintySource === "design_adjusted" ? designVarianceBasis : null,
     rows_are_independent_units_confirmed: mode === "raw" && !mapping.experimental_unit ? unitsConfirmed : false,
     trait_direction: direction, reduced_models: reduced,
     experimental_small_sample: experimentalAvailable && experimental,
@@ -250,21 +253,32 @@ export function GenerationMeanAnalysis({ experimentalAvailable = false }: { expe
             {mode === "summary" && (
               <div className="max-w-xl space-y-2">
                 <Label>Where do the uncertainty values come from? *</Label>
-                <Select value={uncertaintySource ?? NONE} onValueChange={(v) => { setUncertaintySource(v === NONE ? null : (v as "per_generation_sample" | "design_adjusted")); setIndependenceConfirmed(false); }}>
+                <Select value={uncertaintySource ?? NONE} onValueChange={(v) => { setUncertaintySource(v === NONE ? null : (v as "per_generation_sample" | "design_adjusted" | "known_external")); setIndependenceConfirmed(false); setDesignVarianceBasis(null); }}>
                   <SelectTrigger aria-label="Uncertainty source"><SelectValue placeholder="Select" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value={NONE}>— choose —</SelectItem>
-                    <SelectItem value="per_generation_sample">Per-generation sample statistics</SelectItem>
+                    <SelectItem value="per_generation_sample">Per-generation sample statistics (N ≥ 2)</SelectItem>
                     <SelectItem value="design_adjusted">Design-adjusted means and standard errors</SelectItem>
+                    <SelectItem value="known_external">Known external SE or variance of the mean</SelectItem>
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-muted-foreground">Per-generation sample statistics: computed from independent plants or units of each generation. Design-adjusted: estimated from a fitted model of a blocked or replicated trial.</p>
+                <p className="text-xs text-muted-foreground">Per-generation sample statistics: computed from independent plants or units of each generation (N ≥ 2, or the sample statistic is refused). Design-adjusted: estimated from a fitted model of a blocked or replicated trial. Known external: a standard error or variance of the mean known from outside these data (asymptotic normal reference).</p>
                 {uncertaintySource === "design_adjusted" && (<>
                   <p className="text-xs text-muted-foreground">Design-adjusted means require standard errors (or variances of the mean) and the residual degrees of freedom from the fitted model; degrees of freedom are never derived from N. Adjusted means from one model are usually correlated. VivaSense v1.0 does not accept a covariance matrix through this form, so independence is not assumed: without your confirmation only descriptive results are reported.</p>
                   <label className="flex items-start gap-2" data-testid="gma-independence-confirm">
                     <Checkbox checked={independenceConfirmed} onCheckedChange={(v) => setIndependenceConfirmed(!!v)} aria-label="Confirm design-adjusted means are independent" />
                     <span>I confirm that treating these adjusted generation means as independent is justified for my design (for example, generations were not compared within a common model, or the covariances are negligible). This is recorded in the results.</span>
                   </label>
+                  <Label className="mt-3 block">How were the standard errors obtained? *</Label>
+                  <Select value={designVarianceBasis ?? NONE} onValueChange={(v) => setDesignVarianceBasis(v === NONE ? null : (v as "pooled_residual" | "model_based"))}>
+                    <SelectTrigger aria-label="Design variance basis" data-testid="gma-design-variance-basis"><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NONE}>— choose —</SelectItem>
+                      <SelectItem value="pooled_residual">Pooled residual variance (one residual df for every generation; exact t and F)</SelectItem>
+                      <SelectItem value="model_based">Other model-based SEs (asymptotic normal reference, no df)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">Welch–Satterthwaite is never used for design-adjusted means: variances from one fitted model are not independent per-generation estimates. With a pooled residual variance, enter the residual df (the same for every generation) in the df column — VivaSense then uses t(ν) for every contrast and an exact F(q, ν) for the joint scaling test.</p>
                 </>)}
               </div>
             )}

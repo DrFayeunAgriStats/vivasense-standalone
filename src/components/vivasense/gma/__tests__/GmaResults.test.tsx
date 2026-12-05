@@ -97,10 +97,43 @@ describe("GmaResults", () => {
     expect(screen.queryByTestId("gma-experimental-comparison")).toBeNull();
   });
 
+  it("heterosis tab renders the intersection-union test row and labels better-parent heterosis as descriptive (Phase IV, GMA-05)", async () => {
+    const withIUT = JSON.parse(JSON.stringify(result));
+    const bph = withIUT.results[0].heterosis.better_parent_heterosis;
+    bph.selection = "data_dependent_descriptive";
+    delete bph.test;
+    bph.superiority_over_both_parents = { available: true,
+      method: "Intersection-union test (Berger, 1982)", direction: "higher",
+      null_hypothesis: "F1 is not higher than at least one parent",
+      p_value: 0.123, significant: false,
+      components: [
+        { contrast: "F1 - P1", estimate: 2, se: 1, statistic: 2, df: 18, p_value_one_sided: 0.03, reference_distribution: "t" },
+        { contrast: "F1 - P2", estimate: 1, se: 1, statistic: 1, df: 18, p_value_one_sided: 0.123, reference_distribution: "t" },
+      ],
+    };
+    render(<GmaResults result={withIUT as unknown as GmaResponse} alpha={0.05} />);
+    await userEvent.click(screen.getByRole("tab", { name: "Heterosis" }));
+    const iut = await screen.findByTestId("gma-iut-row");
+    expect(iut).toHaveTextContent(/Intersection-union/);
+    expect(iut).toHaveTextContent(/F1 higher than both parents/);
+    const panel = screen.getByRole("tabpanel");
+    expect(panel).toHaveTextContent(/Better-parent heterosis.*descriptive/);
+  });
+
+  it("heterosis tab shows descriptive values when no uncertainty was supplied (Phase IV, GMA-08)", async () => {
+    const desc = JSON.parse(JSON.stringify(result));
+    desc.results[0].heterosis.mid_parent_heterosis.test = { available: false, reason: "No uncertainty supplied" };
+    desc.results[0].heterosis.inbreeding_depression.test = { available: false, reason: "No uncertainty supplied" };
+    render(<GmaResults result={desc as unknown as GmaResponse} alpha={0.05} />);
+    await userEvent.click(screen.getByRole("tab", { name: "Heterosis" }));
+    const panel = screen.getByRole("tabpanel");
+    expect(panel).toHaveTextContent("descriptive only");
+  });
+
   it("compares classical, Welch-James and bootstrap with method, statistic, df, p and experimental status", () => {
     render(<GmaResults result={experimentalFixture as unknown as GmaResponse} alpha={0.05} />);
     const panel = screen.getByTestId("gma-experimental-comparison");
-    for (const t of ["Cavalli joint scaling test (classical)", "Primary test (used in conclusions)", "Welch-James", "Parametric bootstrap",
+    for (const t of ["Cavalli joint scaling test (classical)", "Classical reference method — primary comparison; approximate inference.", "Welch-James", "Parametric bootstrap",
       "EXPERIMENTAL — comparison only", "B = 499", "never applied to correlated or design-adjusted means", "Small-sample limitation"]) {
       expect(panel).toHaveTextContent(t);
     }

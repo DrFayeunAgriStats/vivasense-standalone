@@ -20,6 +20,8 @@ export type GmaAccessState = "checking" | "authorised" | "denied";
 export interface GmaAccessInfo {
   authorised: boolean;
   access_mode: string;
+  access_policy?: "all_platform_administrators" | "administrators_in_allowlist";
+  user_id?: string | null;
   experimental_small_sample_available?: boolean;
 }
 
@@ -33,28 +35,23 @@ export async function gmaAuthToken(): Promise<string | undefined> {
   }
 }
 
-let cached: { token: string; at: number; result: GmaAccessInfo | null } | null = null;
-const CACHE_MS = 60_000;
-
 /** Server-side access check. Any failure (401, 403, 404 when the module is off, network) means "denied". */
+/* Phase IV (audit GMA-11): no client-side cache. Every call re-asks the server, which re-verifies with Supabase. */
 export async function checkGmaAccess(): Promise<GmaAccessInfo | null> {
   if (!gmaClientSwitchOn()) return null;
   const token = await gmaAuthToken();
   if (!token) return null;
-  if (cached && cached.token === token && Date.now() - cached.at < CACHE_MS) return cached.result;
-  let result: GmaAccessInfo | null = null;
   try {
     const r = await vivaSenseRequest<GmaAccessInfo>("/analysis/generation-mean/access", { authToken: token, timeoutMs: 15000 });
-    result = r?.authorised === true ? r : null;
+    return r?.authorised === true ? r : null;
   } catch {
-    result = null;
+    return null;
   }
-  cached = { token, at: Date.now(), result };
-  return result;
 }
 
-export function resetGmaAccessCache() {
-  cached = null;
+/* Compatibility stub: the Phase III client cache was removed in Phase IV, but older callers still import this. */
+export function resetGmaAccessCache(): void {
+  /* no-op since Phase IV */
 }
 
 /** React hook: re-checks whenever the signed-in user changes. */

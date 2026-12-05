@@ -46,7 +46,8 @@ function ExperimentalComparison({ js }: { js: NonNullable<GmaGroupResult["joint_
   const assumptions = (a?: string | string[]) => (Array.isArray(a) ? a.join("; ") : a ?? "");
   const rows: { method: string; stat: string; df: string; p?: number; status: string; notes: string }[] = [
     { method: "Cavalli joint scaling test (classical)", stat: `χ² = ${fmt(js.statistic)}`, df: String(js.df ?? "—"), p: js.p_value,
-      status: "Primary test (used in conclusions)", notes: "Generation variances treated as known; chi-square reference." },
+      status: "Classical reference method — primary comparison; approximate inference.",
+      notes: "Generation variances treated as known; chi-square reference." },
   ];
   const wj = exp.welch_james;
   if (wj?.available) rows.push({ method: wj.method ?? "Welch–James approximate F", stat: `F = ${fmt(wj.F)}`,
@@ -302,17 +303,49 @@ export function GmaResults({ result, alpha }: { result: GmaResponse; alpha: numb
             <Table>
               <TableHeader><TableRow>{["Measure", "Absolute difference", "Percent", "SE (difference)", "p (difference)", "Notes"].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
               <TableBody>
-                {([["Mid-parent heterosis", g.heterosis.mid_parent_heterosis],
-                   [`Better-parent heterosis${g.heterosis.better_parent_heterosis?.better_parent ? ` (${g.heterosis.better_parent_heterosis.better_parent})` : ""}`, g.heterosis.better_parent_heterosis],
-                   ["Inbreeding depression (F1 − F2)", g.heterosis.inbreeding_depression]] as const).map(([label, m]) => (
-                  <TableRow key={label}>
+                {/* Mid-parent heterosis */}
+                {(() => { const m = g.heterosis.mid_parent_heterosis; return m && m.available !== false ? (
+                  <TableRow key="mph">
+                    <TableCell className="font-medium">Mid-parent heterosis</TableCell>
+                    <TableCell>{fmt(m.absolute)}</TableCell>
+                    <TableCell>{m.percent == null ? "—" : `${fmt(m.percent, 2)}%`}</TableCell>
+                    <TableCell>{m.test?.available !== false ? fmt(m.test?.se) : "—"}</TableCell>
+                    <TableCell>{m.test?.available !== false ? pfmt(m.test?.p_value) : <span className="text-muted-foreground">descriptive only</span>}</TableCell>
+                    <TableCell className="text-xs">{[m.flag, m.test?.available === false ? m.test?.reason : null].filter(Boolean).join(" ")}</TableCell>
+                  </TableRow>) : null; })()}
+                {/* Better-parent heterosis: descriptive only (parent selected from the data) */}
+                {(() => { const m = g.heterosis.better_parent_heterosis; if (!m || m.available === false) return null;
+                  const label = `Better-parent heterosis${m.better_parent ? ` (${m.better_parent})` : ""} — descriptive`;
+                  return (<TableRow key="bph-desc">
                     <TableCell className="font-medium">{label}</TableCell>
-                    {m && m.available !== false ? (<>
-                      <TableCell>{fmt(m.absolute)}</TableCell><TableCell>{m.percent == null ? "—" : `${fmt(m.percent, 2)}%`}</TableCell>
-                      <TableCell>{fmt(m.test?.se)}</TableCell><TableCell>{pfmt(m.test?.p_value)}</TableCell>
-                      <TableCell className="text-xs">{[m.flag, ...(m.notes ?? [])].filter(Boolean).join(" ")}</TableCell>
-                    </>) : <TableCell colSpan={5} className="text-muted-foreground">{m?.reason}</TableCell>}
-                  </TableRow>))}
+                    <TableCell>{fmt(m.absolute)}</TableCell>
+                    <TableCell>{m.percent == null ? "—" : `${fmt(m.percent, 2)}%`}</TableCell>
+                    <TableCell className="text-muted-foreground">—</TableCell>
+                    <TableCell className="text-muted-foreground">descriptive only</TableCell>
+                    <TableCell className="text-xs">{[m.flag, ...(m.notes ?? [])].filter(Boolean).join(" ")}</TableCell>
+                  </TableRow>); })()}
+                {/* Intersection-union test of F1 superior to both parents */}
+                {(() => { const sup = g.heterosis.better_parent_heterosis?.superiority_over_both_parents;
+                  if (!sup) return null;
+                  const label = `F1 ${sup.direction ?? ""} than both parents (intersection-union test)`.trim();
+                  return (<TableRow key="iut" data-testid="gma-iut-row">
+                    <TableCell className="font-medium">{label}</TableCell>
+                    <TableCell className="text-muted-foreground">—</TableCell>
+                    <TableCell className="text-muted-foreground">—</TableCell>
+                    <TableCell className="text-muted-foreground">—</TableCell>
+                    <TableCell>{sup.available ? pfmt(sup.p_value) : <span className="text-muted-foreground">—</span>}</TableCell>
+                    <TableCell className="text-xs">{sup.available ? sup.method : ("Unavailable: " + (sup.reason ?? ""))}</TableCell>
+                  </TableRow>); })()}
+                {/* Inbreeding depression */}
+                {(() => { const m = g.heterosis.inbreeding_depression; return m && m.available !== false ? (
+                  <TableRow key="id">
+                    <TableCell className="font-medium">Inbreeding depression (F1 − F2)</TableCell>
+                    <TableCell>{fmt(m.absolute)}</TableCell>
+                    <TableCell>{m.percent == null ? "—" : `${fmt(m.percent, 2)}%`}</TableCell>
+                    <TableCell>{m.test?.available !== false ? fmt(m.test?.se) : "—"}</TableCell>
+                    <TableCell>{m.test?.available !== false ? pfmt(m.test?.p_value) : <span className="text-muted-foreground">descriptive only</span>}</TableCell>
+                    <TableCell className="text-xs">{[m.flag, m.test?.available === false ? m.test?.reason : null].filter(Boolean).join(" ")}</TableCell>
+                  </TableRow>) : null; })()}
               </TableBody>
               <caption className="mt-2 text-left text-xs text-muted-foreground">{g.heterosis.note}</caption>
             </Table>

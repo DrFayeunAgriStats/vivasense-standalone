@@ -35,8 +35,9 @@ export interface GmaRequest {
   /** Collective interpretation convention for the four scales of one analysis (Holm by default). */
   scale_multiplicity: "holm" | "none";
   /** Summary mode: per-generation sample statistics or design-adjusted (model-based) values. */
-  uncertainty_source?: "per_generation_sample" | "design_adjusted" | null;
+  uncertainty_source?: "per_generation_sample" | "design_adjusted" | "known_external" | null;
   design_independence_confirmed: boolean;
+  design_variance_basis?: "pooled_residual" | "model_based" | null;
   rows_are_independent_units_confirmed: boolean;
   /** EXPERIMENTAL comparison of small-sample joint tests; never replaces the classical test. */
   experimental_small_sample?: boolean;
@@ -181,14 +182,43 @@ export interface GmaDescriptive {
   ci_method: string;
 }
 
+export interface GmaHeterosisTest {
+  available: boolean;
+  reason?: string;
+  estimate?: number;
+  se?: number;
+  statistic?: number;
+  df?: number | null;
+  p_value?: number;
+  ci_lower?: number;
+  ci_upper?: number;
+  reference_distribution?: string;
+  significant?: boolean;
+}
+
+export interface GmaSuperiority {
+  available: boolean;
+  method: string;
+  reason?: string;
+  direction?: "higher" | "lower";
+  null_hypothesis?: string;
+  alternative?: string;
+  p_value?: number;
+  significant?: boolean;
+  components?: { contrast: string; estimate: number; se: number; statistic: number; df: number | null;
+                 p_value_one_sided: number; reference_distribution: string; }[];
+}
+
 export interface GmaHeterosisMeasure {
   available?: boolean;
   absolute?: number;
   percent?: number | null;
   flag?: string | null;
-  test?: GmaContrast;
+  test?: GmaHeterosisTest;
   better_parent?: string;
   better_parent_mean?: number;
+  selection?: "data_dependent_descriptive";
+  superiority_over_both_parents?: GmaSuperiority;
   notes?: string[];
   reason?: string;
 }
@@ -257,6 +287,7 @@ export interface GmaExample extends GmaExampleSummary {
   mapping: GmaMapping;
   traits?: string[];
   uncertainty_type?: GmaUncertainty;
-  uncertainty_source?: "per_generation_sample" | "design_adjusted";
+  uncertainty_source?: "per_generation_sample" | "design_adjusted" | "known_external";
+  design_variance_basis?: "pooled_residual" | "model_based";
   disclaimer: string;
 }
