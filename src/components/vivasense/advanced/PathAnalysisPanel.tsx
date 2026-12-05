@@ -2,7 +2,6 @@ import { forwardRef, useMemo, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -16,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { runPathAnalysis, buildPathAnalysisPayload } from "@/lib/advancedAnalysisApi";
 import { recordAnalysis, recordAnalysisFailure } from "@/services/history/historyService";
 import type { DatasetContext } from "@/types/geneticsUpload";
-import type { PathAnalysisResponse, PathAnalysisMethod, PathDiagramEdge, PathDecompositionRow, PathCoefficientRow } from "@/types/advancedAnalysis";
+import type { PathAnalysisResponse, PathDiagramEdge, PathDecompositionRow, PathCoefficientRow } from "@/types/advancedAnalysis";
 import {
   fmt, SummaryCard, ExportToolbar, downloadCsv, DatasetTokenWarning,
 } from "./shared";
@@ -49,8 +48,6 @@ export function PathAnalysisPanel({ datasetContext }: Props) {
   const allTraits = datasetContext?.availableTraitColumns ?? [];
   const [outcome, setOutcome] = useState<string>(allTraits[0] ?? "");
   const [predictors, setPredictors] = useState<string[]>(allTraits.slice(1));
-  const [method, setMethod] = useState<PathAnalysisMethod>("correlation");
-  const [standardize, setStandardize] = useState<boolean>(true);
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PathAnalysisResponse | null>(null);
@@ -80,31 +77,24 @@ export function PathAnalysisPanel({ datasetContext }: Props) {
       datasetToken,
       traits: [outcome, ...predictors],
       startedAt,
-      parameters: { outcome_trait: outcome, method, standardize },
+      parameters: { outcome_trait: outcome, method: "correlation", standardize: true },
     };
     try {
       const res = await runPathAnalysis(buildPathAnalysisPayload({
         datasetToken,
         outcomeTrait: outcome,
         predictorTraits: predictors,
-        method, standardize,
+        method: "correlation", standardize: true,
       }));
-      // eslint-disable-next-line no-console
-      console.log("[PATH RESPONSE]", res);
       if (res.status !== "success") throw new Error("Path analysis failed on the server.");
       setResult(res);
       void recordAnalysis({ ...historyBase, response: res });
       toast({ title: "Path analysis complete" });
     } catch (e) {
       const raw = (e as Error).message ?? "Unexpected error";
-      // Record the raw error, not the user-facing rewrite below — the sanitized
-      // copy drops the detail that makes a failure diagnosable.
       void recordAnalysisFailure(historyBase, raw);
-      const msg = /singular|constant|missing|rank/i.test(raw)
-        ? "This analysis could not be completed. Check trait type, missing values, or constant columns."
-        : raw;
-      setError(msg);
-      toast({ title: "Analysis failed", description: msg, variant: "destructive" });
+      setError(raw);
+      toast({ title: "Analysis failed", description: raw, variant: "destructive" });
     } finally { setIsRunning(false); }
   };
 
@@ -188,21 +178,6 @@ export function PathAnalysisPanel({ datasetContext }: Props) {
     return { rowKeys, colKeys, ie: indirectEffects };
   }, [indirectEffects]);
 
-  if (result) {
-    // eslint-disable-next-line no-console
-    console.log("DEBUG PATH", {
-      hasResponse: !!result,
-      status: result?.status,
-      pathCoefficientsType: typeof r.path_coefficients,
-      corrDecompType: typeof r.correlation_decomposition,
-      predictorTraitsType: typeof r.predictor_traits,
-      indirectEffectsType: typeof r.indirect_effects,
-      diagramType: typeof r.path_diagram_data,
-      nodesType: typeof (asObj(r.path_diagram_data) as { nodes?: unknown }).nodes,
-      edgesType: typeof (asObj(r.path_diagram_data) as { edges?: unknown }).edges,
-    });
-  }
-
   if (!datasetToken) return <DatasetTokenWarning />;
 
   return (
@@ -216,7 +191,7 @@ export function PathAnalysisPanel({ datasetContext }: Props) {
         </CardHeader>
         <CardContent className="space-y-5">
           <p className="text-sm text-muted-foreground">
-            Decompose the correlation of each predictor with the outcome into direct and indirect effects.
+            Fit a standardized path model to the rows as uploaded. Each complete row is treated as one observation. Use the results to explore associations among traits.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -228,16 +203,7 @@ export function PathAnalysisPanel({ datasetContext }: Props) {
                 </SelectContent>
               </Select>
             </div>
-            <div>
-              <Label className="text-xs uppercase tracking-wide">Method</Label>
-              <Select value={method} onValueChange={(v) => setMethod(v as PathAnalysisMethod)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="correlation">Correlation matrix</SelectItem>
-                  <SelectItem value="covariance">Covariance matrix</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+
           </div>
           <div>
             <Label className="text-xs uppercase tracking-wide block mb-2">Predictor traits (≥ 2)</Label>
@@ -253,10 +219,6 @@ export function PathAnalysisPanel({ datasetContext }: Props) {
               })}
             </div>
           </div>
-          <label className="flex items-center gap-2 text-sm">
-            <Checkbox checked={standardize} onCheckedChange={(v) => setStandardize(!!v)} />
-            Standardize variables (recommended)
-          </label>
           <Button onClick={handleRun} disabled={isRunning || !outcome || predictors.length < 2} className="gap-2">
             {isRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
             Run Path Analysis
@@ -291,6 +253,22 @@ export function PathAnalysisPanel({ datasetContext }: Props) {
             />
           </div>
 
+          {typeof result.rows_used === "number" && typeof result.rows_excluded === "number" && (
+            <p className="text-sm text-muted-foreground">
+              Dataset rows used {result.rows_used} · Excluded {result.rows_excluded}
+            </p>
+          )}
+          {!result.collinearity && (
+            <p role="note" className="text-sm text-muted-foreground">
+              Collinearity diagnostics are unavailable for this result.
+            </p>
+          )}
+          {result.collinearity?.warnings.map((warning) => (
+            <p role="note" key={warning} className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+              {warning}
+            </p>
+          ))}
+
           {/* 1. Path coefficients table */}
           {pathCoefficients.length > 0 ? (
             <div className="space-y-2">
@@ -319,7 +297,7 @@ export function PathAnalysisPanel({ datasetContext }: Props) {
 
           {/* 3. Interpretation panel */}
           <PathInterpretationPanel
-            interpretation={result.interpretation}
+            interpretation={result.collinearity ? result.interpretation : undefined}
             rSquared={result.r_squared}
             residualEffect={result.residual_effect}
             nObservations={result.n_observations}

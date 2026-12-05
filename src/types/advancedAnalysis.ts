@@ -589,6 +589,13 @@ export interface PathAnalysisResponse {
   outcome_trait?: string;
   predictor_traits?: string[];
   n_observations?: number;
+  rows_used?: number;
+  rows_excluded?: number;
+  collinearity?: {
+    condition_number_status: "ok" | "moderate" | "severe";
+    severe_traits: string[];
+    warnings: string[];
+  };
   r_squared?: number;
   residual_effect?: number;
   path_coefficients?: PathCoefficientRow[];
