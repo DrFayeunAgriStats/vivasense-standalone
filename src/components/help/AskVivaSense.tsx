@@ -6,6 +6,8 @@ import {
 } from "@/components/ui/dialog";
 import { allTutorials, type TutorialSection } from "@/data/helpLearningContent";
 import { answerStatisticalQuestion, isUnansweredStatisticalQuestion } from "@/lib/statisticsHelp";
+import { DESCRIPTIVE_PATH } from "@/lib/descriptiveStatistics";
+import { matchDescriptiveTopic } from "@/lib/descriptiveStatisticsHelp";
 
 const correlationGuide: { slug: string; sections: TutorialSection[] } = {
   slug: "general-correlation",
@@ -40,7 +42,11 @@ export function AskVivaSense() {
   const contextualSlug = pathname === "/data-capture"
     ? "data-capture"
     : module === "field-layout" ? "field-layout" : undefined;
-  const statisticsAnswer = reply ? answerStatisticalQuestion(reply.prompt) : null;
+  // On the Descriptive Statistics page, raw-data explanations take precedence
+  // (e.g. a CV question there concerns descriptive CV, not ANOVA error CV).
+  const onDescriptive = pathname.startsWith(DESCRIPTIVE_PATH);
+  const descriptiveAnswer = reply && onDescriptive ? matchDescriptiveTopic(reply.prompt) : null;
+  const statisticsAnswer = descriptiveAnswer ?? (reply ? answerStatisticalQuestion(reply.prompt) : null);
   const unsupportedStatistics = reply ? isUnansweredStatisticalQuestion(reply.prompt) : false;
   const tutorial = statisticsAnswer || unsupportedStatistics ? undefined : reply?.slug === correlationGuide.slug
     ? correlationGuide
@@ -57,7 +63,7 @@ export function AskVivaSense() {
     if (!prompt) return;
     const topic = [...topics].reverse().find((item) => item.match.test(prompt));
     const directTopic = topics.find((item) => (item.slug === correlationGuide.slug || item.slug === "split-plot-rcbd" || item.slug === "field-layout") && item.match.test(prompt));
-    const statistical = answerStatisticalQuestion(prompt) || isUnansweredStatisticalQuestion(prompt);
+    const statistical = (onDescriptive && matchDescriptiveTopic(prompt)) || answerStatisticalQuestion(prompt) || isUnansweredStatisticalQuestion(prompt);
     setReply({ prompt, slug: statistical ? undefined : directTopic?.slug ?? topic?.slug });
     setQuestion("");
   }
