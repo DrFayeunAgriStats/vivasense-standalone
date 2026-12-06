@@ -11,16 +11,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   analyseDescriptive, defaultOptions, DEFAULT_VISIBLE, downloadBlob, exportDescriptive, fileTypeOf, previewDataset,
-  SAMPLE_DATASETS, show, showP, summaryCell, SUMMARY_COLUMNS, exportColumns,
-  type CsvTable, type DescriptiveOptions, type DescriptiveRequest, type DescriptiveResult, type ExportFormat,
-  type FileType, type PreviewResponse, type VariableSummary,
+  SAMPLE_DATASETS, show, showP, summaryCell, SUMMARY_COLUMNS, exportColumns, matchVariables,
+  type CategoricalSpec, type CsvTable, type Delimiter, type DescriptiveOptions, type DescriptiveRequest,
+  type DescriptiveResult, type ExportFormat, type FileType, type PreviewChoice, type PreviewResponse, type VariableSummary,
 } from "@/lib/descriptiveStatistics";
 import { DESCRIPTIVE_TOPICS, explainVariable, matchDescriptiveTopic, type HelpAnswer } from "@/lib/descriptiveStatisticsHelp";
 import { fileToBase64 } from "@/lib/geneticsUploadApi";
 import { BoxplotChart, DensityChart, FrequencyBars, HistogramChart, MeanCIChart, QQChart } from "./DescriptiveCharts";
+import { CrosstabTable, GroupedPercentiles, LevelOrderEditor, type PctView } from "./DescriptiveTables";
 
 type Role = "numeric" | "categorical" | "ignore";
-interface ColumnChoice { role: Role; unit: string; ratio: boolean; grouping: boolean; frequency: boolean }
+interface ColumnChoice {
+  role: Role; unit: string; ratio: boolean; grouping: boolean; frequency: boolean;
+  /** UI-05: explicit level order (null = use the selected category order) and whether the scale is ordered */
+  levelOrder: string[] | null; ordered: boolean;
+}
 
 const control = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -124,6 +129,11 @@ export function DescriptiveStatisticsWorkspace() {
   const [content, setContent] = useState<{ base64: string; type: FileType } | null>(null);
   const [preview, setPreview] = useState<PreviewResponse | null>(null);
   const [sheet, setSheet] = useState<string | null>(null);
+  const [delimiter, setDelimiter] = useState<Delimiter | null>(null);
+  const [hiddenConfirmed, setHiddenConfirmed] = useState(false);
+  /** ING-02: a hidden worksheet the user picked, awaiting explicit confirmation */
+  const [pendingHidden, setPendingHidden] = useState<string | null>(null);
+  const [pctView, setPctView] = useState<PctView>("row");
   const [choices, setChoices] = useState<Record<string, ColumnChoice>>({});
   const [crosstabs, setCrosstabs] = useState<{ row_variable: string; column_variable: string }[]>([]);
   const [ctRow, setCtRow] = useState("");
@@ -162,19 +172,24 @@ export function DescriptiveStatisticsWorkspace() {
         role, unit: sn?.unit ?? "", ratio: sn ? sn.ratio : false,
         grouping: sample ? (sample.grouping as readonly string[]).includes(c.name) : false,
         frequency: sample ? (sample.categorical as readonly string[]).includes(c.name) : role === "categorical",
+        levelOrder: null, ordered: false,
       };
     }
     setChoices(next);
     setCrosstabs([]);
   }
 
-  async function loadPreview(base64: string, type: FileType, sheetName: string | null, sample?: (typeof SAMPLE_DATASETS)[number]) {
+  async function loadPreview(base64: string, type: FileType, choice: PreviewChoice, sample?: (typeof SAMPLE_DATASETS)[number]) {
     setBusy("preview");
     resetResult();
+    setPendingHidden(null);
+    setContent({ base64, type });       // kept on refusal so that a separator can be chosen (ING-01)
+    setDelimiter(type === "csv" ? choice.delimiter ?? null : null);
     try {
-      const p = await previewDataset(base64, type, sheetName);
-      setContent({ base64, type });
+      const p = await previewDataset(base64, type, choice);
       setSheet(p.sheet_name);
+      setHiddenConfirmed(type === "xlsx" && !!choice.confirm_hidden_sheet
+        && (p.sheets ?? []).some((x) => x.name === p.sheet_name && x.state !== "visible"));
       applyPreview(p, sample);
     } catch (err) {
       setPreview(null);
@@ -192,7 +207,7 @@ export function DescriptiveStatisticsWorkspace() {
     if (!type) { setError("Choose a .csv or .xlsx file."); return; }
     if (file.size > MAX_FILE_BYTES) { setError("The file is larger than 10 MB."); return; }
     setFileName(file.name);
-    await loadPreview(await fileToBase64(file), type, null);
+    await loadPreview(await fileToBase64(file), type, {});
   }
 
   async function onSample(id: string) {
@@ -206,7 +221,7 @@ export function DescriptiveStatisticsWorkspace() {
       let bin = "";
       for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       setFileName(`${sample.file} (sample)`);
-      await loadPreview(btoa(bin), "csv", null, sample);
+      await loadPreview(btoa(bin), "csv", {}, sample);
     } catch (err) { setError(errorMessage(err)); }
   }
 
@@ -233,11 +248,18 @@ export function DescriptiveStatisticsWorkspace() {
     if (groupingCols.length && !numericCols.length) return "Grouping summarises numeric variables: select at least one numeric variable.";
     const percentiles = parsePercentiles();
     if (typeof percentiles === "string") return percentiles;
+    // UI-05: a declared order is sent for every categorical variable that has one (frequency tables, cross-tabs and
+    // group order all follow it); a variable with a declared order is listed even if only used for grouping.
+    const catSpec = (n: string): CategoricalSpec => (choices[n].levelOrder
+      ? { name: n, level_order: choices[n].levelOrder, ordered: choices[n].ordered } : { name: n });
+    const catNames = categoricalCols.filter((n) => choices[n].frequency || choices[n].levelOrder);
     return {
       base64_content: content.base64, file_type: content.type, sheet_name: content.type === "xlsx" ? sheet : null,
+      delimiter: content.type === "csv" ? delimiter : null,
+      confirm_hidden_sheet: content.type === "xlsx" ? hiddenConfirmed : false,
       numeric_variables: numericCols.map((n) => ({ name: n, unit: choices[n].unit.trim() || null, ratio_scale_confirmed: choices[n].ratio })),
       grouping_variables: groupingCols,
-      categorical_variables: frequencyCols.map((n) => ({ name: n })),
+      categorical_variables: catNames.map(catSpec),
       crosstabs,
       options: { ...options, ungrouped_summary: options.ungrouped_summary || !groupingCols.length, percentiles },
     };
@@ -277,10 +299,19 @@ export function DescriptiveStatisticsWorkspace() {
     }
   }
 
-  function ask(q: string) {
+  function ask(q: string, variable?: string) {
     setQuestion(q);
     const base = matchDescriptiveTopic(q);
-    const s = result?.numeric.ungrouped.find((v) => q.toLowerCase().includes(v.variable.toLowerCase()));
+    // ASK-01: whole-name matching (never a substring of another word); an explicit button names the variable exactly
+    const names = result?.numeric.ungrouped.map((v) => v.variable) ?? [];
+    const hits = variable ? [variable] : matchVariables(q, names);
+    if (hits.length > 1) {
+      setAnswer({ title: "Which variable do you mean?", paragraphs: [
+        `Your question names more than one variable (${hits.join(", ")}). Use one of the “Explain …” buttons, or ask about one variable at a time.`,
+      ] });
+      return;
+    }
+    const s = hits.length === 1 ? result?.numeric.ungrouped.find((v) => v.variable === hits[0]) : undefined;
     if (s && result) setAnswer(explainVariable(result, s, decimals));
     else setAnswer(base ?? { title: "No matching explanation", paragraphs: [
       "This assistant answers questions about the descriptive statistics on this page: SD and SE, sample versus population variance, missing values, CV, outlier flags, Shapiro–Wilk, independence and what descriptive statistics cannot decide.",
@@ -343,6 +374,16 @@ export function DescriptiveStatisticsWorkspace() {
             </select>
           </label>
         </div>
+        {content?.type === "csv" && (
+              <label className="block max-w-xs space-y-1 text-sm">
+                <span className="font-medium">Column separator</span>
+                <select className={control} value={delimiter ?? "auto"} data-testid="descriptive-delimiter"
+                  onChange={(e) => void loadPreview(content.base64, "csv", { delimiter: e.target.value === "auto" ? null : e.target.value as Delimiter })}>
+                  <option value="auto">Detect automatically (refused if ambiguous)</option>
+                  <option value="comma">Comma ( , )</option><option value="semicolon">Semicolon ( ; )</option><option value="tab">Tab</option>
+                </select>
+              </label>
+            )}
         {busy === "preview" && <p className="flex items-center gap-2 text-sm"><Loader2 className="h-4 w-4 animate-spin" /> Reading file…</p>}
         {preview && (
           <div className="space-y-2">
@@ -351,14 +392,32 @@ export function DescriptiveStatisticsWorkspace() {
               {preview.delimiter ? ` · ${preview.delimiter}-delimited` : ""}
               {preview.encoding ? ` · ${preview.encoding}` : ""}
             </p>
-            {preview.sheet_names.length > 1 && content && (
-              <label className="block max-w-xs space-y-1 text-sm">
+            {(preview.sheets?.length ?? preview.sheet_names.length) > 1 && content && (
+              <label className="block max-w-sm space-y-1 text-sm">
                 <span className="font-medium">Worksheet</span>
-                <select className={control} value={sheet ?? ""} onChange={(e) => void loadPreview(content.base64, content.type, e.target.value)}>
-                  {preview.sheet_names.map((n) => <option key={n} value={n}>{n}</option>)}
+                <select className={control} value={pendingHidden ?? sheet ?? ""} data-testid="descriptive-sheet"
+                  onChange={(e) => {
+                    const target = (preview.sheets ?? []).find((x) => x.name === e.target.value);
+                    if (target && target.state !== "visible") setPendingHidden(target.name);
+                    else void loadPreview(content.base64, content.type, { sheet_name: e.target.value });
+                  }}>
+                  {(preview.sheets ?? preview.sheet_names.map((n, i) => ({ name: n, state: "visible" as const, position: i + 1 }))).map((x) => (
+                    <option key={x.name} value={x.name}>{x.name}{x.state === "visible" ? "" : x.state === "hidden" ? " (hidden)" : " (very hidden)"}</option>
+                  ))}
                 </select>
               </label>
             )}
+            {pendingHidden && content && (
+              <div role="alertdialog" aria-labelledby="hidden-sheet-title" className="space-y-2 rounded-md border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950" data-testid="descriptive-hidden-confirm">
+                <p id="hidden-sheet-title" className="font-medium">“{pendingHidden}” is a hidden worksheet.</p>
+                <p>Hidden worksheets often hold old, draft or lookup data that the workbook’s author did not intend to show. Analyse it only if you are sure it holds the observations you want.</p>
+                <div className="flex gap-2">
+                  <Button type="button" size="sm" onClick={() => void loadPreview(content.base64, content.type, { sheet_name: pendingHidden, confirm_hidden_sheet: true })}>Analyse the hidden worksheet</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setPendingHidden(null)}>Cancel</Button>
+                </div>
+              </div>
+            )}
+            {hiddenConfirmed && <p className="text-xs font-medium text-amber-900" data-testid="descriptive-hidden-active">You are analysing the hidden worksheet “{sheet}”.</p>}
             {preview.notices.map((n) => (
               <p key={n.code} className="flex gap-2 rounded-md bg-amber-50 p-2 text-xs text-amber-900"><AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />{n.message}</p>
             ))}
@@ -398,6 +457,7 @@ export function DescriptiveStatisticsWorkspace() {
                   <th scope="col" className="px-3 py-2">Type</th><th scope="col" className="px-3 py-2">Unit</th>
                   <th scope="col" className="px-3 py-2 text-center">Ratio scale</th><th scope="col" className="px-3 py-2 text-center">Group by</th>
                   <th scope="col" className="px-3 py-2 text-center">Frequencies</th>
+                  <th scope="col" className="px-3 py-2">Level order</th>
                 </tr>
               </thead>
               <tbody>
@@ -434,6 +494,10 @@ export function DescriptiveStatisticsWorkspace() {
                       <td className="px-3 py-2 text-center">
                         {ch.role === "categorical" && <input type="checkbox" className="h-4 w-4" checked={ch.frequency} aria-label={`Frequency table for ${c.name}`}
                           onChange={(e) => setChoice(c.name, { frequency: e.target.checked })} />}
+                      </td>
+                      <td className="px-3 py-2 align-top">
+                        {ch.role === "categorical" && <LevelOrderEditor name={c.name} levels={c.levels} order={ch.levelOrder} ordered={ch.ordered}
+                          onChange={(order, ordered) => setChoice(c.name, { levelOrder: order, ordered: ordered && !!order })} />}
                       </td>
                     </tr>
                   );
@@ -608,7 +672,12 @@ export function DescriptiveStatisticsWorkspace() {
               ))}
               {result.numeric.ungrouped.filter((s) => s.outliers && s.outliers.n_flagged).map((s) => (
                 <div key={s.variable} className="text-sm">
-                  <p className="font-medium">{s.variable}: values outside the 1.5 × IQR fences ({show(s.outliers!.lower_fence, decimals)} to {show(s.outliers!.upper_fence, decimals)})</p>
+                  <p className="font-medium">{s.variable}: {s.outliers!.n_flagged} value(s) outside the 1.5 × IQR fences ({show(s.outliers!.lower_fence, decimals)} to {show(s.outliers!.upper_fence, decimals)})</p>
+                  {s.outliers!.flagged.length < (s.outliers!.n_flagged ?? 0) && (
+                    <p className="text-xs font-medium text-amber-900" data-testid="outlier-list-truncated">
+                      The first {s.outliers!.flagged.length} of {s.outliers!.n_flagged} flagged values are listed; all are counted, retained and exported in the IQR flags count.
+                    </p>
+                  )}
                   <ul className="list-disc pl-5 text-xs">
                     {s.outliers!.flagged.map((f) => <li key={f.row}>Row {f.row}: {show(f.value, decimals)} ({f.side} fence)</li>)}
                   </ul>
@@ -648,6 +717,8 @@ export function DescriptiveStatisticsWorkspace() {
               <SummaryTable rows={result.numeric.grouped.groups.flatMap((g) => g.summaries.map((s) => ({ label: g.label, s })))}
                 columns={[...visible]} decimals={decimals} caption="Summary statistics by group" />
               <ReasonList summaries={result.numeric.grouped.groups.flatMap((g) => g.summaries)} />
+              {result.numeric.grouped.group_order && <p className="text-xs text-muted-foreground">{result.numeric.grouped.group_order.rule}</p>}
+              <GroupedPercentiles result={result} decimals={decimals} />
               {result.numeric.grouped.empty_combinations.length > 0 && (
                 <p className="text-xs text-muted-foreground">
                   Combinations with no rows (no statistics are reported for them): {result.numeric.grouped.empty_combinations.map((e) => e.label).join("; ")}.
@@ -663,12 +734,16 @@ export function DescriptiveStatisticsWorkspace() {
                   <table className="w-full min-w-max text-sm">
                     <caption className="px-3 py-2 text-left text-sm font-medium">
                       {f.variable}: {f.n_valid} non-missing of {f.n_total} rows ({f.n_missing} missing)
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        Level order: {f.level_order === "explicit" ? `declared${f.ordered ? " (ordered scale)" : ""}` : f.level_order}
+                      </span>
                     </caption>
                     <thead className="bg-muted/60"><tr>
                       <th scope="col" className="px-3 py-2 text-left">Level</th><th scope="col" className="px-3 py-2 text-right">Count</th>
                       <th scope="col" className="px-3 py-2 text-right" title={f.denominators.percent_valid}>% of non-missing</th>
                       {f.levels.some((l) => l.percent_total !== undefined) && <th scope="col" className="px-3 py-2 text-right" title={f.denominators.percent_total}>% of all rows</th>}
-                      {f.ordered && <th scope="col" className="px-3 py-2 text-right">Cumulative %</th>}
+                      {f.ordered && <th scope="col" className="px-3 py-2 text-right">Cumulative count</th>}
+                      {f.ordered && <th scope="col" className="px-3 py-2 text-right" title={f.denominators.cumulative_percent_valid}>Cumulative % of non-missing</th>}
                     </tr></thead>
                     <tbody>{f.levels.map((l) => (
                       <tr key={l.level} className="border-t border-border">
@@ -676,6 +751,7 @@ export function DescriptiveStatisticsWorkspace() {
                         <td className="px-3 py-2 text-right tabular-nums">{l.count}</td>
                         <td className="px-3 py-2 text-right tabular-nums">{show(l.percent_valid, 1)}</td>
                         {l.percent_total !== undefined && <td className="px-3 py-2 text-right tabular-nums">{show(l.percent_total, 1)}</td>}
+                        {f.ordered && <td className="px-3 py-2 text-right tabular-nums">{l.cumulative_count}</td>}
                         {f.ordered && <td className="px-3 py-2 text-right tabular-nums">{show(l.cumulative_percent_valid, 1)}</td>}
                       </tr>
                     ))}</tbody>
@@ -688,25 +764,16 @@ export function DescriptiveStatisticsWorkspace() {
 
           {tab === "crosstabs" && (
             <div className="space-y-4" data-testid="descriptive-crosstabs">
+              <label className="flex max-w-xs items-center gap-2 text-sm"><span className="font-medium">Percentages</span>
+                <select className="h-9 rounded-md border border-input bg-background px-2" value={pctView} data-testid="descriptive-crosstab-pct"
+                  onChange={(e) => setPctView(e.target.value as PctView)} aria-label="Percentage shown in cross-tabulations">
+                  <option value="row">Row % (within each row)</option><option value="column">Column % (within each column)</option>
+                  <option value="overall">Overall % (of all complete pairs)</option>
+                </select>
+              </label>
               {result.crosstabs.map((c) => (
                 <div key={`${c.row_variable}-${c.column_variable}`} className="space-y-1">
-                  <div className="relative overflow-x-auto rounded-md border border-border">
-                    <table className="w-full min-w-max text-sm">
-                      <caption className="px-3 py-2 text-left text-sm font-medium">{c.row_variable} (rows) × {c.column_variable} (columns): counts, row % in brackets</caption>
-                      <thead className="bg-muted/60"><tr><th scope="col" className="px-3 py-2 text-left">{c.row_variable}</th>
-                        {c.column_levels.map((l) => <th key={l} scope="col" className="px-3 py-2 text-right">{l}</th>)}<th scope="col" className="px-3 py-2 text-right">Total</th></tr></thead>
-                      <tbody>
-                        {c.row_levels.map((rl, i) => (
-                          <tr key={rl} className="border-t border-border"><th scope="row" className="px-3 py-2 text-left font-normal">{rl}</th>
-                            {c.counts[i].map((n, j) => <td key={j} className="px-3 py-2 text-right tabular-nums">{n} <span className="text-xs text-muted-foreground">({show(c.row_percent[i][j], 1)})</span></td>)}
-                            <td className="px-3 py-2 text-right font-medium tabular-nums">{c.row_totals[i]}</td></tr>
-                        ))}
-                        <tr className="border-t border-border bg-muted/30"><th scope="row" className="px-3 py-2 text-left">Total</th>
-                          {c.column_totals.map((n, j) => <td key={j} className="px-3 py-2 text-right font-medium tabular-nums">{n}</td>)}
-                          <td className="px-3 py-2 text-right font-semibold tabular-nums">{c.grand_total}</td></tr>
-                      </tbody>
-                    </table>
-                  </div>
+                  <CrosstabTable c={c} view={pctView} />
                   <p className="text-xs text-muted-foreground">
                     {c.excluded.total} row(s) excluded because a label was missing. {Object.values(c.denominators).join(" ")} {c.inference}
                   </p>
@@ -775,7 +842,7 @@ export function DescriptiveStatisticsWorkspace() {
                   <button key={t.id} type="button" className="rounded-full border border-border px-3 py-1 text-xs hover:bg-muted" onClick={() => ask(t.question)}>{t.question}</button>
                 ))}
                 {result.numeric.ungrouped.map((s) => (
-                  <button key={s.variable} type="button" className="rounded-full border border-primary/40 px-3 py-1 text-xs text-primary hover:bg-primary/10" onClick={() => ask(`Explain ${s.variable}`)}>Explain {s.variable}</button>
+                  <button key={s.variable} type="button" className="rounded-full border border-primary/40 px-3 py-1 text-xs text-primary hover:bg-primary/10" onClick={() => ask(`Explain ${s.variable}`, s.variable)}>Explain {s.variable}</button>
                 ))}
               </div>
               <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (question.trim()) ask(question); }}>
@@ -798,6 +865,8 @@ export function DescriptiveStatisticsWorkspace() {
               <select className="h-10 rounded-md border border-input bg-background px-2 text-sm" value={csvTable} onChange={(e) => setCsvTable(e.target.value as CsvTable)} aria-label="Table for CSV export">
                 <option value="summary">Summary</option><option value="grouped">Grouped</option><option value="frequencies">Frequencies</option>
                 <option value="crosstabs">Cross-tabs</option><option value="outliers">IQR flags</option><option value="data_quality">Data quality</option>
+                {result.options.percentiles.length > 0 && <option value="percentiles">Percentiles</option>}
+                {result.options.percentiles.length > 0 && result.numeric.grouped && <option value="grouped_percentiles">Grouped percentiles</option>}
               </select>
               <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void doExport("csv")} data-testid="descriptive-export-csv">
                 {busy === "csv" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}CSV
