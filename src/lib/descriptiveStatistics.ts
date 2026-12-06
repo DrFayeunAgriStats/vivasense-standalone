@@ -30,7 +30,13 @@ export interface PreviewColumn {
   n_distinct: number | null;
   n_distinct_capped: boolean;
   example_values: string[];
+  /** every observed label in first-appearance order (null above 200 distinct labels) — UI-05 */
+  levels?: string[] | null;
 }
+
+export type SheetState = "visible" | "hidden" | "veryHidden";
+export interface SheetInfo { name: string; state: SheetState; position: number }
+export type Delimiter = "comma" | "semicolon" | "tab";
 
 export interface PreviewResponse {
   file_type: FileType;
@@ -38,6 +44,8 @@ export interface PreviewResponse {
   delimiter: string | null;
   sheet_name: string | null;
   sheet_names: string[];
+  /** worksheet visibility (ING-02); absent for CSV */
+  sheets?: SheetInfo[];
   n_rows: number;
   n_columns: number;
   columns: PreviewColumn[];
@@ -56,6 +64,9 @@ export interface Histogram { rule: string; edges: number[]; counts: number[] }
 export interface Boxplot {
   q1: number; median: number; q3: number; whisker_low: number | null; whisker_high: number | null;
   lower_fence: number; upper_fence: number; outlier_values: number[];
+  /** UI-03: the true number of values outside the fences; outlier_values may be capped */
+  n_outliers?: number; n_outliers_below?: number; n_outliers_above?: number;
+  outlier_values_truncated?: boolean; outlier_values_listed_limit?: number;
 }
 
 export interface VariableSummary {
@@ -71,7 +82,8 @@ export interface VariableSummary {
   confidence_interval: { level: number; lower: number | null; upper: number | null; df?: number | null; t_critical?: number | null; reason?: Reason } | null;
   normality: { test: string; W: number | null; p_value: number | null; n: number; reason?: Reason } | null;
   outliers: { method: string; lower_fence: number | null; upper_fence: number | null; n_flagged: number | null;
-              flagged: { row: number; value: number; side: "below" | "above" }[]; reason?: Reason; note?: string } | null;
+              flagged: { row: number; value: number; side: "below" | "above" }[]; reason?: Reason; note?: string;
+              listed_limit?: number; flagged_truncated?: boolean } | null;
   distribution: {
     histogram: Histogram | null; boxplot: Boxplot | null;
     density: { bandwidth: number; x: number[]; y: number[]; bandwidth_rule: string } | null; density_reason?: Reason;
@@ -115,7 +127,8 @@ export interface DescriptiveResult {
   numeric: {
     ungrouped: VariableSummary[];
     grouped: null | {
-      grouping_factors: string[]; missing_group_policy: string; rows_excluded_missing_group_key: number;
+      grouping_factors: string[]; missing_group_policy: string;
+      group_order?: { per_factor: Record<string, string>; rule: string }; rows_excluded_missing_group_key: number;
       n_groups_observed: number; group_sizes_equal: boolean; groups: GroupResult[];
       empty_combinations: { label: string; reason: Reason }[]; n_empty_combinations: number;
     };
@@ -150,6 +163,8 @@ export interface DescriptiveRequest {
   base64_content: string;
   file_type: FileType;
   sheet_name?: string | null;
+  delimiter?: Delimiter | null;
+  confirm_hidden_sheet?: boolean;
   numeric_variables: NumericSpec[];
   grouping_variables: string[];
   categorical_variables: CategoricalSpec[];
@@ -219,9 +234,16 @@ async function authed<T>(path: string, options: Omit<VivaSenseRequestOptions, "a
   }
 }
 
-export async function previewDataset(base64_content: string, file_type: FileType, sheet_name?: string | null) {
+export interface PreviewChoice { sheet_name?: string | null; delimiter?: Delimiter | null; confirm_hidden_sheet?: boolean }
+
+export async function previewDataset(base64_content: string, file_type: FileType, choice: PreviewChoice = {}) {
   return authed<PreviewResponse>(`${API}/preview`, {
-    method: "POST", jsonBody: { base64_content, file_type, sheet_name: sheet_name ?? null },
+    method: "POST",
+    jsonBody: {
+      base64_content, file_type, sheet_name: choice.sheet_name ?? null,
+      delimiter: file_type === "csv" ? choice.delimiter ?? null : null,
+      confirm_hidden_sheet: file_type === "xlsx" ? !!choice.confirm_hidden_sheet : false,
+    },
   });
 }
 
@@ -239,7 +261,8 @@ export async function analyseDescriptive(request: DescriptiveRequest): Promise<D
 }
 
 export type ExportFormat = "csv" | "xlsx" | "docx";
-export type CsvTable = "summary" | "grouped" | "frequencies" | "crosstabs" | "outliers" | "data_quality";
+export type CsvTable = "summary" | "grouped" | "frequencies" | "crosstabs" | "outliers" | "data_quality"
+  | "percentiles" | "grouped_percentiles";
 
 export async function exportDescriptive(
   format: ExportFormat, request: DescriptiveRequest, digest: string,
@@ -402,3 +425,22 @@ export const SAMPLE_DATASETS = [
     numeric: [{ name: "Sepal.Length", unit: "cm", ratio: true }, { name: "Petal.Length", unit: "cm", ratio: true }],
     grouping: ["Species"], categorical: ["Species"] },
 ] as const;
+
+/**
+ * ASK-01: identify the variable(s) a question names. A name matches only as a whole token sequence (bounded by
+ * non-letter/digit characters or the ends of the question), so "pH" is not found inside "alpha" or "graph".
+ * Names of three characters or fewer must match with their exact letter case ("pH", "N", "Ca"); longer names
+ * match case-insensitively. A longer matching name that contains a shorter one wins ("Yield_2026" over "Yield").
+ * More than one remaining match is ambiguous and is returned as such, never resolved by guessing.
+ */
+export function matchVariables(question: string, names: string[]): string[] {
+  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const hits = names.filter((n) => {
+    const name = n.trim();
+    if (!name) return false;
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])${esc(name)}(?![\\p{L}\\p{N}])`, name.length <= 3 ? "u" : "iu");
+    return re.test(question);
+  });
+  return hits.filter((h) => !hits.some((o) => o !== h && o.length > h.length && o.toLowerCase().includes(h.toLowerCase())
+    && new RegExp(`(?<![\\p{L}\\p{N}])${esc(o)}(?![\\p{L}\\p{N}])`, "iu").test(question)));
+}
