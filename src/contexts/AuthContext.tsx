@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { setVivaSenseUser } from "@/services/featureMode";
+import { API_BASE } from "@/services/apiConfig";
+import { requestWithResilience, setApiSessionProvider } from "@/services/httpClient";
 import type { User, Session } from "@supabase/supabase-js";
 
 interface Profile {
@@ -91,7 +93,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
 
+  // SEC-01: the VivaSense API receives the current session token on every request (see httpClient.ts)
+  useEffect(() => {
+    setApiSessionProvider(
+      async () => (await supabase.auth.getSession()).data.session?.access_token ?? null,
+      async () => (await supabase.auth.refreshSession()).data.session?.access_token ?? null,
+    );
+    return () => setApiSessionProvider(null);
+  }, []);
+
   const signOut = async () => {
+    // SEC-01 S1.4.3: remove this user's datasets and results from the analysis server before the session ends
+    try {
+      await requestWithResilience(`${API_BASE}/upload/revoke-all`, { method: "POST", timeoutMs: 5000, retries: 0 });
+    } catch {
+      // best effort: entries also expire on their own (30 min idle, 2 h absolute)
+    }
     await supabase.auth.signOut();
     setUser(null);
     setSession(null);
