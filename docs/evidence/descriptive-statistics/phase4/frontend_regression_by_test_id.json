@@ -1,0 +1,37 @@
+{
+ "baseline_commit": "27d217b (current master: production Descriptive preview 7ad1642 + Path Analysis beta)",
+ "candidate": {
+  "total": 464,
+  "passed": 462
+ },
+ "baseline": {
+  "total": 450,
+  "passed": 448
+ },
+ "regressions": [],
+ "pre_existing_failures": [
+  "src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: structural preview \u2014 descriptive only reports expected combinations as a complete-design count, not a verdict",
+  "src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 \u2014 the resolved design context is representable before running makes a role swap visible in the design summary before analysis runs"
+ ],
+ "pre_existing_failures_in_candidate": [
+  "src/components/vivasense/genetics-params/__tests__/anovaDesigns.test.ts :: structural preview \u2014 descriptive only reports expected combinations as a complete-design count, not a verdict",
+  "src/components/vivasense/genetics-params/__tests__/designRoleIdentity.test.ts :: W1-INT-02 \u2014 the resolved design context is representable before running makes a role swap visible in the design summary before analysis runs"
+ ],
+ "new_tests": [
+  "src/components/vivasense/descriptive/__tests__/phase4.test.tsx :: ASK-01 variable identification answers in the workspace without explaining a variable that is only part of another word",
+  "src/components/vivasense/descriptive/__tests__/phase4.test.tsx :: ASK-01 variable identification does not find pH inside 'What is alpha?' (Manus reproduction) or inside other words",
+  "src/components/vivasense/descriptive/__tests__/phase4.test.tsx :: ASK-01 variable identification finds whole names, case-sensitively for short names",
+  "src/components/vivasense/descriptive/__tests__/phase4.test.tsx :: ASK-01 variable identification reports ambiguity instead of guessing",
+  "src/components/vivasense/descriptive/__tests__/phase4.test.tsx :: ING-01 delimiter choice and ING-02 hidden worksheets keeps the separator choice available after an ambiguous-delimiter refusal and sends it",
+  "src/components/vivasense/descriptive/__tests__/phase4.test.tsx :: ING-01 delimiter choice and ING-02 hidden worksheets marks hidden worksheets and requires confirmation before loading one",
+  "src/components/vivasense/descriptive/__tests__/phase4.test.tsx :: UI-01 cross-tabulation percentages lets the user switch the percentage in the workspace",
+  "src/components/vivasense/descriptive/__tests__/phase4.test.tsx :: UI-01 cross-tabulation percentages shows column percentages from the payload with their denominator",
+  "src/components/vivasense/descriptive/__tests__/phase4.test.tsx :: UI-01 cross-tabulation percentages shows overall percentages from the payload with their denominator",
+  "src/components/vivasense/descriptive/__tests__/phase4.test.tsx :: UI-01 cross-tabulation percentages shows row percentages from the payload with their denominator",
+  "src/components/vivasense/descriptive/__tests__/phase4.test.tsx :: UI-02 grouped percentiles shows every requested percentile for every group",
+  "src/components/vivasense/descriptive/__tests__/phase4.test.tsx :: UI-03 outlier counts and chart truncation does not claim truncation when everything is drawn",
+  "src/components/vivasense/descriptive/__tests__/phase4.test.tsx :: UI-03 outlier counts and chart truncation states the true count and the capping in the accessible description and visibly",
+  "src/components/vivasense/descriptive/__tests__/phase4.test.tsx :: UI-05 ordered categorical levels sends a declared order and ordered flag, and shows cumulative frequencies"
+ ],
+ "new_test_failures": []
+}

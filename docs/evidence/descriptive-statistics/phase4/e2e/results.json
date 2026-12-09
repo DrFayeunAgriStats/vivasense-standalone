@@ -1,0 +1,147 @@
+[
+ {
+  "name": "ING-01 ambiguous CSV refused with an explanation",
+  "ok": true,
+  "detail": "The delimiter is ambiguous: the file reads as a consistent table with comma and semicolon delimiters. Choose the delimiter explicitly (comma, semicolon or tab) and upload again."
+ },
+ {
+  "name": "ING-01 explicit semicolon gives 2 rows × 2 columns",
+  "ok": true,
+  "detail": "2 data rows × 2 columns · semicolon-delimited · utf-8"
+ },
+ {
+  "name": "ING-01 quoted comma in a semicolon header detected (Manus reproduction)",
+  "ok": true,
+  "detail": "2 data rows × 2 columns · semicolon-delimited · utf-8"
+ },
+ {
+  "name": "no console errors (ING-01)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "ING-02 first visible sheet used by default (6 rows)",
+  "ok": true,
+  "detail": "6 data rows × 2 columns"
+ },
+ {
+  "name": "ING-02 hidden sheet marked in the selector",
+  "ok": true,
+  "detail": "Old draft (hidden),Data"
+ },
+ {
+  "name": "ING-02 confirmation required before loading the hidden sheet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "ING-02 confirmed hidden sheet loaded (3 rows)",
+  "ok": true,
+  "detail": "3 data rows × 1 columns"
+ },
+ {
+  "name": "no console errors (ING-02)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "NUM-01 SD 1.000e-320 shown for [1e-320, 2e-320, 3e-320]",
+  "ok": true,
+  "detail": "v\t3\t3\t0\t0\t0\t2.000e-320\t2.000e-320\t1.000e-320\t3.000e-320\t1.000e-320\t5.776e-321\t1.500e-320\t2.500e-320\t—†\n(Not computed: the coefficient of variation is meaningful only for a ratio-scale variable (true zero, no negative values). Confirm the ratio scale for this variable to request it.)\n\t-4.842e-321 to "
+ },
+ {
+  "name": "NUM-01 CI shown (not withheld)",
+  "ok": true,
+  "detail": "v\t3\t3\t0\t0\t0\t2.000e-320\t2.000e-320\t1.000e-320\t3.000e-320\t1.000e-320\t5.776e-321\t1.500e-320\t2.500e-320\t—†\n(Not computed: the coefficient of variation is meaningful only for a ratio-scale variable (true zero, no negative values). Confirm the ratio scale for this variable to request it.)\n\t-4.842e-321 to "
+ },
+ {
+  "name": "no console errors (NUM-01)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "UI-05 declared order Low < Medium < High (desktop)",
+  "ok": true,
+  "detail": "1.\nLow,2.\nMedium,3.\nHigh -> Low,Medium,High"
+ },
+ {
+  "name": "UI-01 row, column and overall % each displayed with a denominator (desktop)",
+  "ok": true,
+  "detail": "{\"row\":\"Location (rows) × StalkLodging (columns): counts, with Row % in brackets\\nRow % denominator: each row total (counts of Location level among complete pairs)\\nLocation\\tLow\\tMedium\\tHigh\\tTotal\\nAkure\\t6 (50.0%)\\t3 (25.0%)\\t3 (25.0%)\\t12 (100.0%)\\nIbadan\\t6 (60.0%)\\t3 (30.0%)\\t1 (10.0%)\\t10 (1"
+ },
+ {
+  "name": "UI-02 grouped percentiles P10 and P90 shown (desktop)",
+  "ok": true,
+  "detail": "Percentiles by group (type 7)\nGroup\tVariable\tn valid\tP10\tP90\nV1\tGrainYield_t_ha (t/ha)\t6\t3.920\t4.885\nV1\tPlantHeight_cm (cm)\t6\t175.500\t188.200\nV1\tDaysToSilking (days)\t6\t57.000\t60.500\nV2\tGrainYield_t_ha"
+ },
+ {
+  "name": "UI-05 cumulative frequencies in declared order (desktop)",
+  "ok": true,
+  "detail": "StalkLodging: 23 non-missing of 23 rows (0 missing)\nLevel order: declared (ordered scale)\nLevel\tCount\t% of non-missing\t% of all rows\tCumulative count\tCumulative % of non-missing\nLow\t12\t52.2\t52.2\t12\t52.2\nMedium\t6\t26.1\t26.1\t18\t78.3\nHigh\t5\t21.7\t21.7\t23\t100.0\n\nnon-missing rows (n = 23) all rows includin"
+ },
+ {
+  "name": "UI-03 flagged count stated (desktop)",
+  "ok": true,
+  "detail": "Cell classification per numeric variable\nVariable\tTotal\tValid\tMissing\tNon-numeric\tNon-finite\nGrainYield_t_ha\t23\t20\t2\t1\t0\nPlantHeight_cm\t23\t23\t0\t0\t0\nDaysToSilking\t23\t23\t0\t0\t0\n\nGrainYield_t_ha: excluded cells (not converted, not imputed)\n\nRow 19: “lost” (non-numeric)\n\nPlantHeight_cm: 1 value(s) outsid"
+ },
+ {
+  "name": "UI-03 boxplot description states the count outside the fences (desktop)",
+  "ok": true,
+  "detail": "Boxplot of GrainYield_t_ha. All rows: median 4.785, quartiles 4.130 to 5.180, 0 values outside the 1.5 × IQR fences."
+ },
+ {
+  "name": "ASK-01 \"What is alpha?\" explains no variable (desktop)",
+  "ok": true,
+  "detail": "he descriptive statistics on this page: SD and SE, sample versus population variance, missing values, CV, outlier flags, Shapiro–Wilk, independence and what descriptive statistics cannot decide.\n\nName a variable from your results (for example its column name) to get an explanation of its own values."
+ },
+ {
+  "name": "Word export downloaded",
+  "ok": true,
+  "detail": "172535"
+ },
+ {
+  "name": "no console errors (desktop)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "UI-05 declared order Low < Medium < High (mobile)",
+  "ok": true,
+  "detail": "1.\nLow,2.\nMedium,3.\nHigh -> Low,Medium,High"
+ },
+ {
+  "name": "UI-01 row, column and overall % each displayed with a denominator (mobile)",
+  "ok": true,
+  "detail": "{\"row\":\"Location (rows) × StalkLodging (columns): counts, with Row % in brackets\\nRow % denominator: each row total (counts of Location level among complete pairs)\\nLocation\\tLow\\tMedium\\tHigh\\tTotal\\nAkure\\t6 (50.0%)\\t3 (25.0%)\\t3 (25.0%)\\t12 (100.0%)\\nIbadan\\t6 (60.0%)\\t3 (30.0%)\\t1 (10.0%)\\t10 (1"
+ },
+ {
+  "name": "UI-02 grouped percentiles P10 and P90 shown (mobile)",
+  "ok": true,
+  "detail": "Percentiles by group (type 7)\nGroup\tVariable\tn valid\tP10\tP90\nV1\tGrainYield_t_ha (t/ha)\t6\t3.920\t4.885\nV1\tPlantHeight_cm (cm)\t6\t175.500\t188.200\nV1\tDaysToSilking (days)\t6\t57.000\t60.500\nV2\tGrainYield_t_ha"
+ },
+ {
+  "name": "UI-05 cumulative frequencies in declared order (mobile)",
+  "ok": true,
+  "detail": "StalkLodging: 23 non-missing of 23 rows (0 missing)\nLevel order: declared (ordered scale)\nLevel\tCount\t% of non-missing\t% of all rows\tCumulative count\tCumulative % of non-missing\nLow\t12\t52.2\t52.2\t12\t52.2\nMedium\t6\t26.1\t26.1\t18\t78.3\nHigh\t5\t21.7\t21.7\t23\t100.0\n\nnon-missing rows (n = 23) all rows includin"
+ },
+ {
+  "name": "UI-03 flagged count stated (mobile)",
+  "ok": true,
+  "detail": "Cell classification per numeric variable\nVariable\tTotal\tValid\tMissing\tNon-numeric\tNon-finite\nGrainYield_t_ha\t23\t20\t2\t1\t0\nPlantHeight_cm\t23\t23\t0\t0\t0\nDaysToSilking\t23\t23\t0\t0\t0\n\nGrainYield_t_ha: excluded cells (not converted, not imputed)\n\nRow 19: “lost” (non-numeric)\n\nPlantHeight_cm: 1 value(s) outsid"
+ },
+ {
+  "name": "UI-03 boxplot description states the count outside the fences (mobile)",
+  "ok": true,
+  "detail": "Boxplot of GrainYield_t_ha. All rows: median 4.785, quartiles 4.130 to 5.180, 0 values outside the 1.5 × IQR fences."
+ },
+ {
+  "name": "ASK-01 \"What is alpha?\" explains no variable (mobile)",
+  "ok": true,
+  "detail": "he descriptive statistics on this page: SD and SE, sample versus population variance, missing values, CV, outlier flags, Shapiro–Wilk, independence and what descriptive statistics cannot decide.\n\nName a variable from your results (for example its column name) to get an explanation of its own values."
+ },
+ {
+  "name": "no console errors (mobile)",
+  "ok": true,
+  "detail": ""
+ }
+]
