@@ -250,6 +250,9 @@ export interface GeneticParametersTraitResult {
 }
 
 export interface GeneticParametersResponse {
+  /** SEC-03: server-held identity of this result; present when the backend registered it. */
+  analysis_id?: string | null;
+  result_digest?: string | null;
   dataset_token: string;
   mode: string;
   domain?: string | null;

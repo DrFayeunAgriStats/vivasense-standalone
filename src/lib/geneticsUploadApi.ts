@@ -16,6 +16,7 @@ import type {
 } from "@/types/geneticsUpload";
 
 import { vivaSenseRequest } from "@/services/vivasenseApiClient";
+import { canExportVerified, downloadVerifiedReport } from "@/services/verifiedExport";
 
 export async function uploadPreview(file: File): Promise<UploadPreviewResponse> {
   const url = "/genetics/upload-preview";
@@ -116,6 +117,10 @@ export async function computeVarianceComponents(
 export async function downloadGeneticParametersReport(
   results: GeneticParametersResponse
 ): Promise<Blob> {
+  if (canExportVerified(results)) {
+    // SEC-03: rendered from the server-held result, signed, marked verified
+    return downloadVerifiedReport("genetic-parameters", results);
+  }
   const url = "/export/genetic-parameters-word";
   console.log("[MODULE] genetic_parameters");
   console.log("[REQUEST] export-genetic-parameters-word", url);

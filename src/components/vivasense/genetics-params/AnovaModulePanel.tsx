@@ -15,6 +15,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { toast as sonnerToast } from "sonner";
 import { downloadReport } from "@/lib/geneticsUploadApi";
+import { canExportVerified, downloadVerifiedReport } from "@/services/verifiedExport";
 import {
   analyzeUpload, inferFileType, buildGovernedExportPayload,
   type UploadAnalysisResponse,
@@ -303,8 +304,15 @@ export function AnovaModulePanel({ datasetContext }: Props) {
       // profiles, the separation statuses and the token itself — so it is now
       // reserved for legacy results that never had a token.
       if (chooseExportRoute(results) === "governed") {
+        // SEC-03: when the backend registered this result, the report is rendered from the server-held result
+        // (verified and signed). The presentation options are exactly those of the governed payload.
         const governed = buildGovernedExportPayload(results, { module: MODULE });
-        const blob = await downloadReport(MODULE, governed);
+        const blob = canExportVerified(results)
+          ? await downloadVerifiedReport("genetics", results, {
+              module: String(governed.module),
+              domain: String(governed.domain),
+            })
+          : await downloadReport(MODULE, governed);
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;

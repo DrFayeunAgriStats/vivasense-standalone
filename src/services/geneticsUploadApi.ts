@@ -339,6 +339,9 @@ export interface TraitResult {
 }
 
 export interface UploadAnalysisResponse {
+  /** SEC-03: server-held identity of this result; present when the backend registered it. */
+  analysis_id?: string | null;
+  result_digest?: string | null;
   summary_table: SummaryTableRow[];
   trait_results: Record<string, TraitResult>;
   dataset_summary: DatasetSummary;
