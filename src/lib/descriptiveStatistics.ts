@@ -15,6 +15,9 @@ export const DESCRIPTIVE_PATH = "/basic-statistics/descriptive";
 export const descriptiveEnabled = import.meta.env.VITE_DESCRIPTIVE_STATISTICS_V1 === "true";
 export const DESCRIPTIVE_CONTRACT = "descriptive-v1.0";
 const API = "/basic-statistics/descriptive";
+/** Release status shown beside the module title. Wording fixed by the owner; it must not claim certification. */
+export const DESCRIPTIVE_BETA_LABEL = "Research Beta — Independently Benchmarked; Scientific Review Pending.";
+
 export const DESCRIPTIVE_SCOPE =
   "Descriptive statistics summarise the values in your file. They do not test hypotheses, do not assess experimental precision and do not establish suitability for ANOVA, genetic analysis or any other procedure.";
 

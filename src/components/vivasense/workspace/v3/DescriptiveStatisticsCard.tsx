@@ -5,7 +5,7 @@
  */
 import { Link } from "react-router-dom";
 import { ArrowRight, BarChart3 } from "lucide-react";
-import { DESCRIPTIVE_PATH } from "@/lib/descriptiveStatistics";
+import { DESCRIPTIVE_BETA_LABEL, DESCRIPTIVE_PATH } from "@/lib/descriptiveStatistics";
 
 export function DescriptiveStatisticsCard() {
   return (
@@ -18,6 +18,7 @@ export function DescriptiveStatisticsCard() {
             <p className="mt-0.5 text-[12.5px] text-muted-foreground">
               Summaries, frequencies, cross-tabs and graphs for any CSV or Excel file, overall or by group. No experimental design required.
             </p>
+            <p data-testid="workspace-descriptive-beta-label" className="mt-1 text-[11.5px] text-muted-foreground">{DESCRIPTIVE_BETA_LABEL}</p>
           </div>
         </div>
         <Link to={DESCRIPTIVE_PATH} data-testid="workspace-descriptive-open"
