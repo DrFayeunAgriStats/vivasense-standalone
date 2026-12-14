@@ -7,6 +7,7 @@
  */
 import type { Boxplot, Histogram } from "@/lib/descriptiveStatistics";
 import { show } from "@/lib/descriptiveStatistics";
+import { describeBox, outlierCount } from "./descriptiveChartText";
 
 const TEAL = "#1b7872";
 const ACCENT = "#b65c22";
@@ -161,7 +162,7 @@ export function BoxplotChart({ boxes, variable, unit, title }:
     <figure className="space-y-1">
       <figcaption className="text-sm font-medium">{title ?? `Boxplot of ${variable}`}</figcaption>
       <svg viewBox={`0 0 ${W} ${h}`} className="h-auto w-full" role="img"
-        aria-label={`Boxplot of ${variable}${boxes.length > 1 ? ` for ${boxes.length} groups` : ""}. ${boxes.map((b) => `${b.label}: median ${show(b.box.median, 3)}, quartiles ${show(b.box.q1, 3)} to ${show(b.box.q3, 3)}, ${b.box.outlier_values.length} flagged`).join("; ")}.`}>
+        aria-label={`Boxplot of ${variable}${boxes.length > 1 ? ` for ${boxes.length} groups` : ""}. ${boxes.map((b) => describeBox(b.label, b.box)).join("; ")}.`}>
         {ticks(lo - pad, hi + pad).map((t) => <line key={t} x1={x(t)} x2={x(t)} y1={M.t} y2={h - M.b} stroke={GRID} />)}
         {boxes.map((b, i) => {
           const cy = M.t + i * row + row / 2;
@@ -193,6 +194,13 @@ export function BoxplotChart({ boxes, variable, unit, title }:
           <text x={(left + W) / 2} y={h - 4} textAnchor="middle" fontSize="12" fill={INK}>{`${variable}${unit ? ` (${unit})` : ""}`}</text>
         </g>
       </svg>
+      {boxes.some((b) => b.box.outlier_values_truncated) && (
+        <p className="text-xs font-medium text-amber-900" data-testid="boxplot-truncation">
+          {boxes.filter((b) => b.box.outlier_values_truncated).map((b) =>
+            `${b.label}: ${b.box.outlier_values.length} of ${outlierCount(b.box)} values outside the fences are drawn (the most extreme on each side).`).join(" ")}
+          {" "}All of them are counted in the tables and retained in every statistic.
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">Box: type 7 quartiles; orange line: median; whiskers: most extreme values within 1.5 × IQR (omitted when that value lies inside the box); open circles: flagged values (retained).</p>
     </figure>
   );

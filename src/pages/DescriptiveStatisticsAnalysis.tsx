@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
-import { DESCRIPTIVE_SCOPE } from "@/lib/descriptiveStatistics";
+import { DESCRIPTIVE_BETA_LABEL, DESCRIPTIVE_SCOPE } from "@/lib/descriptiveStatistics";
 import { DescriptiveStatisticsWorkspace } from "@/components/vivasense/descriptive/DescriptiveStatisticsWorkspace";
 
 export default function DescriptiveStatisticsAnalysis() {
@@ -14,6 +14,10 @@ export default function DescriptiveStatisticsAnalysis() {
         <header className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Basic Statistics</p>
           <h1 className="text-2xl font-semibold">Descriptive Statistics</h1>
+          <p data-testid="descriptive-beta-label"
+            className="inline-block rounded-full border border-border px-2.5 py-0.5 text-[11.5px] text-muted-foreground">
+            {DESCRIPTIVE_BETA_LABEL}
+          </p>
           <p className="text-sm text-muted-foreground">
             Counts, centre, spread, shape, percentiles, frequencies and cross-tabulations for any dataset, overall or by group.
             No experimental design is required.
