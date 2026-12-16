@@ -148,6 +148,7 @@ export function AnovaModulePanel({ datasetContext }: Props) {
             <p className="text-muted-foreground font-medium">
               Upload a dataset first to run a domain-neutral ANOVA analysis.
             </p>
+            <a href="/teaching/latin-square" className="text-sm text-primary underline">Open Latin Square classroom preview</a>
           </CardContent>
         </Card>
       </div>
@@ -390,6 +391,7 @@ export function AnovaModulePanel({ datasetContext }: Props) {
 
   return (
     <div className="space-y-6">
+      <div className="rounded-md border border-border p-3"><a href="/teaching/latin-square" className="text-sm text-primary underline">Open Latin Square classroom preview</a></div>
       {/* Dataset banner */}
       <div className="rounded-md border border-primary/20 bg-primary/5 p-3 flex items-center gap-2 text-sm">
         <FileSpreadsheet className="h-4 w-4 text-primary shrink-0" />
@@ -936,3 +938,4 @@ export function AnovaModulePanel({ datasetContext }: Props) {
     </div>
   );
 }
+
