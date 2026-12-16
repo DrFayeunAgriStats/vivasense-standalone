@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { LatinSquarePanel, useLatinSquareAvailability } from "./LatinSquarePanel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -70,7 +71,19 @@ interface Props {
   datasetContext: DatasetContext | null;
 }
 
-export function AnovaModulePanel({ datasetContext }: Props) {
+export function AnovaModulePanel(props: Props) {
+  const available = useLatinSquareAvailability();
+  const [latin, setLatin] = useState(false);
+  if (!available) return <StandardAnovaModulePanel {...props} />;
+  return <div className="space-y-4">
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Experimental design family">
+      <Button variant={latin ? "outline" : "default"} onClick={() => setLatin(false)}>Standard ANOVA designs</Button>
+      <Button variant={latin ? "default" : "outline"} onClick={() => setLatin(true)}>Latin Square Design (LSD)</Button>
+    </div>
+    {latin ? <LatinSquarePanel key={props.datasetContext?.base64Content ?? "empty"} {...props}/> : <StandardAnovaModulePanel {...props}/>}
+  </div>;
+}
+function StandardAnovaModulePanel({ datasetContext }: Props) {
   const { toast } = useToast();
   const [design, setDesign] = useState<GovernedDesignType>("rcbd");
   const [alpha, setAlpha] = useState<AnovaAlpha>(DEFAULT_ALPHA);
