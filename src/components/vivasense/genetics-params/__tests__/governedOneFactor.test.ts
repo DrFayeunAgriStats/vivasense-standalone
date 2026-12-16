@@ -379,8 +379,9 @@ describe("exact-token failure handling", () => {
     );
   });
 
-  it("handles a Pro-mode refusal separately", () => {
-    expect(describeExportFailure(403, "forbidden")).toMatch(/product mode/i);
+  it("reports an authorization refusal without obsolete product-mode messaging", () => {
+    expect(describeExportFailure(403, "forbidden")).toBe("forbidden");
+    expect(describeExportFailure(403)).toMatch(/sign-in.*method availability/i);
   });
 });
 
