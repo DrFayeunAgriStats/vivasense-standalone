@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Download, Shuffle, MapPin, Info, FileSpreadsheet } from "lucide-react";
 import { vivaSenseRequest } from "@/services/vivasenseApiClient";
-import { downloadFieldBook } from "@/lib/fieldBookExport";
+import { downloadFieldBook, fieldLayoutCsvColumns } from "@/lib/fieldBookExport";
 
 type Design =
   | "crd"
@@ -482,7 +482,7 @@ export function FieldLayoutGenerator() {
     const safeSeed = String(seed).replace(/[^a-zA-Z0-9]/g, "");
     downloadFieldBook(
       result.fieldbook,
-      { design, factorAName, factorBName, traitColumns },
+      { design: result.design_type, factorAName, factorBName, traitColumns },
       `VivaSense_FieldBook_${design}_Seed${safeSeed}_${stamp}.xlsx`,
     );
   };
@@ -502,7 +502,7 @@ export function FieldLayoutGenerator() {
     const rows = result.fieldbook;
     if (!rows.length) return;
 
-    const columns = Object.keys(rows[0]);
+    const columns = fieldLayoutCsvColumns(rows, result.design_type);
     csvRows.push(columns.map((h) => `"${h}"`).join(","));
     rows.forEach((row) => {
       csvRows.push(
