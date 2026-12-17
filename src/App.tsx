@@ -14,6 +14,7 @@ import DescriptiveStatisticsAnalysis from "@/pages/DescriptiveStatisticsAnalysis
 import { DESCRIPTIVE_PATH, descriptiveEnabled } from "@/lib/descriptiveStatistics";
 import DataCapture from "@/pages/DataCapture";
 import HelpLearning from "@/pages/HelpLearning";
+import LatinSquareTeaching from "@/pages/LatinSquareTeaching";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as SonnerToaster } from "sonner";
 
@@ -52,6 +53,7 @@ function App() {
           <UsageVisit />
           <Routes>
             <Route path="/auth" element={<VivaSenseAuth />} />
+            <Route path="/teaching/latin-square" element={<VivaSenseAuthGuard><LatinSquareTeaching /></VivaSenseAuthGuard>} />
             <Route
               path="/workspace"
               element={
@@ -115,3 +117,4 @@ function App() {
 }
 
 export default App;
+
