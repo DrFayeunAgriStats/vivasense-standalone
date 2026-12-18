@@ -489,6 +489,28 @@ export function VarianceComponentsPanel({ datasetContext }: Props) {
                     </div>
                   )}
 
+                  {/*
+                    Audit 2026-12-18 (owner item 9/F-02): the engine's own
+                    scientific-validity warnings (negative/near-degenerate
+                    variance components, weak genotype signal, heritability
+                    not computed or very low, a near-constant trait, etc.)
+                    were computed all along but never rendered here -- only
+                    data_warnings (input/balance problems) was. Shown with
+                    the same warning styling used elsewhere in this panel
+                    (amber border + AlertTriangle) since these bear directly
+                    on whether the numbers above should be trusted.
+                  */}
+                  {tr.scientific_warnings && tr.scientific_warnings.length > 0 && (
+                    <div className="rounded-md border border-amber-400/50 bg-amber-50 dark:bg-amber-950/20 p-3 space-y-1.5">
+                      <div className="flex items-center gap-2 text-sm font-medium text-amber-700 dark:text-amber-400">
+                        <AlertTriangle className="h-4 w-4" /> Statistical validity warnings
+                      </div>
+                      <ul className="list-disc pl-5 text-xs text-amber-800 dark:text-amber-300 space-y-1">
+                        {tr.scientific_warnings.map((w, i) => <li key={i}>{w}</li>)}
+                      </ul>
+                    </div>
+                  )}
+
                   {tr.data_warnings && tr.data_warnings.length > 0 && (
                     <ul className="list-disc pl-5 text-xs text-muted-foreground space-y-0.5">
                       {tr.data_warnings.map((w, i) => <li key={i}>{w}</li>)}
