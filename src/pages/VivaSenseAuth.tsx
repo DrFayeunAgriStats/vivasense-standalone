@@ -1,3 +1,4 @@
+import { PlatformCitation } from "@/components/PlatformCitation";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -256,6 +257,7 @@ export default function VivaSenseAuth() {
             </div>
           )}
         </div>
+        <PlatformCitation />
         <p className="text-center text-xs text-muted-foreground mt-4">
           © 2026 Field-to-Insight Academy · vivasensestat.com
         </p>
