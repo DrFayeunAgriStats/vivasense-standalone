@@ -1,3 +1,4 @@
+import { PLATFORM_CITATION } from "@/lib/platformCitation";
 import { recordAnalysis, recordAnalysisFailure } from "@/services/history/historyService";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -24,6 +25,8 @@ async function downloadWord(result: SimpleRegressionResult) {
             children: [new TextRun({ text: `${label}  `, bold: true }), new TextRun(value)],
           })),
         ]),
+        new Paragraph({ text: "Cite VivaSense", heading: HeadingLevel.HEADING_1, keepNext: true }),
+        new Paragraph(PLATFORM_CITATION),
       ],
     }],
   });

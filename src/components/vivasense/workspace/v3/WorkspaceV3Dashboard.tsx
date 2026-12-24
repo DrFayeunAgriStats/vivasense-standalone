@@ -1,3 +1,4 @@
+import { PlatformCitation } from "@/components/PlatformCitation";
 /**
  * Workspace V3 dashboard body (no Layout wrapper) — the shared, canonical
  * research overview. Rendered in two places:
@@ -205,6 +206,7 @@ export function WorkspaceV3Dashboard() {
           />
         </div>
       )}
+      <PlatformCitation />
     </div>
   );
 }

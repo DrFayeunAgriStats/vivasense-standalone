@@ -1,3 +1,4 @@
+import { PLATFORM_CITATION } from "@/lib/platformCitation";
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { recordActivity } from "@/services/activityService";
@@ -42,6 +43,17 @@ function UsageVisit() {
     void recordActivity(module, "visit", crypto.randomUUID());
   }, [user?.id, pathname]);
   return null;
+}
+
+function PrintCitation() {
+  const { pathname } = useLocation();
+  if (!/^\/(workspace|relationship-analysis|basic-statistics)(\/|$)/.test(pathname)) return null;
+  return (
+    <footer className="hidden print:block break-inside-avoid border-t mt-6 pt-3 text-sm">
+      <strong>Cite VivaSense</strong>
+      <p>{PLATFORM_CITATION}</p>
+    </footer>
+  );
 }
 
 function App() {
@@ -103,6 +115,7 @@ function App() {
             />
             <Route path="/" element={<Navigate to="/workspace" replace />} />
           </Routes>
+          <PrintCitation />
           {import.meta.env.VITE_ASK_VIVASENSE !== "false" && (
             <SupportPilot />
           )}
