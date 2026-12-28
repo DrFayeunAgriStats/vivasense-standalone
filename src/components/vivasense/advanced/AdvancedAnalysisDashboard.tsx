@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, TrendingUp, Sigma, Compass, Network, GitBranch, Award, Link2 } from "lucide-react";
 import type { DatasetContext } from "@/types/geneticsUpload";
 import { StabilityPanel } from "./StabilityPanel";
-import { BlupPanel } from "./BlupPanel";
+import { DesignPanel, useDesignAvailable } from "../genetics-params/DesignPanel";
 import { PcaPanel } from "./PcaPanel";
 import { ClusterPanel } from "./ClusterPanel";
 import { PathAnalysisPanel } from "./PathAnalysisPanel";
@@ -42,7 +42,7 @@ const MODULES: {
   {
     id: "blup",
     title: "BLUP Predictions",
-    description: "Explore model-based BLUP estimates with their assumptions and uncertainty; not independently validated.",
+    description: "Predict genotype performance for RCBD, alpha-lattice and augmented trials. Review prediction uncertainty and model warnings.",
     icon: Sigma,
     badge: "Mixed model",
   },
@@ -104,13 +104,13 @@ export function isAdvancedMethodReady(id: AdvancedModuleId | null): boolean {
 }
 
 export function AdvancedAnalysisDashboard({ datasetContext, initialModule = null, embedded = false }: Props) {
+  const blupAvailable = useDesignAvailable("blup");
   const [active, setActive] = useState<AdvancedModuleId | null>(
     isAdvancedMethodReady(initialModule) ? initialModule : null
   );
 
   if (active) {
     const Panel = active === "stability" ? StabilityPanel
-      : active === "blup" ? BlupPanel
       : active === "pca" ? PcaPanel
       : active === "cluster" ? ClusterPanel
       : active === "path-analysis" ? PathAnalysisPanel
@@ -128,8 +128,8 @@ export function AdvancedAnalysisDashboard({ datasetContext, initialModule = null
           <ArrowLeft className="h-4 w-4" />
           Back to advanced modules
         </Button>
-        <SampleDatasets ids={active === "stability" ? ["met"] : ["rcbd", "met"]} />
-        <Panel datasetContext={datasetContext} />
+        {active !== "blup" && <SampleDatasets ids={active === "stability" ? ["met"] : ["rcbd", "met"]} />}
+        {active === "blup" ? (blupAvailable && <DesignPanel kind="blup" datasetContext={datasetContext}/>) : <Panel datasetContext={datasetContext} />}
       </div>
     );
   }
@@ -148,7 +148,7 @@ export function AdvancedAnalysisDashboard({ datasetContext, initialModule = null
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         {MODULES.map((m) => {
           const Icon = m.icon;
-          const ready = isAdvancedMethodReady(m.id);
+          const ready = m.id === "blup" ? blupAvailable : isAdvancedMethodReady(m.id);
           return (
             <Card
               key={m.id}

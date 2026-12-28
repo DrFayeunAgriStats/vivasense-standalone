@@ -71,6 +71,11 @@ interface LayoutSummary {
   block_size?: number;
   n_blocks_per_rep?: number;
   alpha_value?: number;
+  efficiency_factor?: number;
+  efficiency_upper_bound?: number;
+  concurrence_range?: number[];
+  construction?: string;
+  design_warning?: string;
 }
 
 interface FieldLayoutResult {
@@ -933,14 +938,17 @@ export function FieldLayoutGenerator() {
               </div>
             </div>
 
-            {result?.alpha_value !== null && result?.alpha_value !== undefined && (
+            {typeof result?.layout_summary?.efficiency_factor === "number" && (
               <div style={{
                 padding: "8px 12px", background: "#EAF3DE",
                 borderRadius: 8, fontSize: 12, color: "#3B6D11",
                 marginTop: 8
               }}>
-                alpha = {result.alpha_value.toFixed(4)} - Lambda value for this alpha lattice design.
-                Lower alpha means better pairwise balance across blocks.
+                <strong>Efficiency factor {result.layout_summary.efficiency_factor.toFixed(4)}</strong>
+                {typeof result.layout_summary.efficiency_upper_bound === "number" && <span> · Upper bound {result.layout_summary.efficiency_upper_bound.toFixed(4)}</span>}
+                {result.layout_summary.concurrence_range && <p>Pairwise concurrence range {result.layout_summary.concurrence_range.join("–")}</p>}
+                <p>{result.layout_summary.construction}</p>
+                {result.layout_summary.design_warning && <p>{result.layout_summary.design_warning}</p>}
               </div>
             )}
 
