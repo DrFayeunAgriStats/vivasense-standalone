@@ -41,6 +41,7 @@ describe("mating designs section gating", () => {
   });
   it("renders nothing while the VITE flag is unset, whatever the backend says", () => {
     expect(import.meta.env.VITE_LINE_TESTER_V1).toBeUndefined();
+    expect(import.meta.env.VITE_DIALLEL_V1).toBeUndefined();
     const { container } = render(<MatingDesignsSection datasetContext={null} />);
     expect(container.innerHTML).toBe("");
   });
