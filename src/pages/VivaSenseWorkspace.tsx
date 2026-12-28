@@ -12,6 +12,7 @@ import VivaSenseResultsDisplay from "@/components/vivasense/VivaSenseResultsDisp
 import { AdvancedAnalysisDashboard } from "@/components/vivasense/advanced/AdvancedAnalysisDashboard";
 import { DatasetUpload } from "@/components/vivasense/genetics-params/DatasetUpload";
 import { AnovaModulePanel } from "@/components/vivasense/genetics-params/AnovaModulePanel";
+import { MatingDesignsSection } from "@/components/vivasense/mating/MatingDesignsSection";
 import { AnovaUploadResults } from "@/components/vivasense/genetics-params/AnovaUploadResults";
 import { RestoredRcbdResults } from "@/components/vivasense/genetics-params/RestoredRcbdResults";
 import { computeCorrelation, computeGeneticParameters, computeRegression, fileToBase64 } from "@/lib/geneticsUploadApi";
@@ -430,6 +431,7 @@ export default function VivaSenseWorkspace() {
                 isLoading={isLoading}
               />
             </div>
+            <MatingDesignsSection datasetContext={datasetContext} />
           </div>
         )}
 
