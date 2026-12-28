@@ -1,3 +1,4 @@
+import { DesignPanel, useDesignAvailable } from "./DesignPanel";
 import { useEffect, useMemo, useState } from "react";
 import { LatinSquarePanel, useLatinSquareAvailability } from "./LatinSquarePanel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -73,14 +74,20 @@ interface Props {
 
 export function AnovaModulePanel(props: Props) {
   const available = useLatinSquareAvailability();
-  const [latin, setLatin] = useState(false);
-  if (!available) return <StandardAnovaModulePanel {...props} />;
+  const alpha = useDesignAvailable("alpha");
+  const augmented = useDesignAvailable("augmented");
+  const [choice, setChoice] = useState<"standard"|"latin"|"alpha"|"augmented">("standard");
   return <div className="space-y-4">
-    <div className="flex flex-wrap gap-2" role="group" aria-label="Experimental design family">
-      <Button variant={latin ? "outline" : "default"} onClick={() => setLatin(false)}>Standard ANOVA designs</Button>
-      <Button variant={latin ? "default" : "outline"} onClick={() => setLatin(true)}>Latin Square Design (LSD)</Button>
-    </div>
-    {latin ? <LatinSquarePanel key={props.datasetContext?.base64Content ?? "empty"} {...props}/> : <StandardAnovaModulePanel {...props}/>}
+    {(available || alpha || augmented) && <div className="flex flex-wrap gap-2" role="group" aria-label="Experimental design family">
+      <Button variant={choice==="standard"?"default":"outline"} onClick={()=>setChoice("standard")}>Standard ANOVA designs</Button>
+      {available && <Button variant={choice==="latin"?"default":"outline"} onClick={()=>setChoice("latin")}>Latin Square Design (LSD)</Button>}
+      {alpha && <Button variant={choice==="alpha"?"default":"outline"} onClick={()=>setChoice("alpha")}>Alpha-lattice</Button>}
+      {augmented && <Button variant={choice==="augmented"?"default":"outline"} onClick={()=>setChoice("augmented")}>Augmented block</Button>}
+    </div>}
+    {choice==="latin" && available ? <LatinSquarePanel key={props.datasetContext?.base64Content ?? "empty"} {...props}/> :
+      choice==="alpha" && alpha ? <DesignPanel key="alpha" kind="alpha" {...props}/> :
+      choice==="augmented" && augmented ? <DesignPanel key="augmented" kind="augmented" {...props}/> :
+      <StandardAnovaModulePanel {...props}/>}
   </div>;
 }
 function StandardAnovaModulePanel({ datasetContext }: Props) {
