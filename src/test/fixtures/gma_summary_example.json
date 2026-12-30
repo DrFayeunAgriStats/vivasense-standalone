@@ -1,0 +1,68 @@
+{
+ "id": "gma_e_summary_format",
+ "title": "Summary-statistics format example (illustrative values)",
+ "description": "Illustrative values showing Mode B; not published benchmark data.",
+ "simulated": true,
+ "mode": "summary",
+ "uncertainty_type": "variance",
+ "uncertainty_source": "per_generation_sample",
+ "disclaimer": "ILLUSTRATIVE VALUES ONLY.",
+ "mapping": {
+  "cross": "Cross",
+  "trait": "Trait",
+  "generation": "Generation",
+  "mean": "Mean",
+  "n": "N",
+  "uncertainty": "Variance"
+ },
+ "records": [
+  {
+   "Cross": "C1",
+   "Trait": "Yield",
+   "Generation": "P1",
+   "Mean": 45,
+   "N": 20,
+   "Variance": 16
+  },
+  {
+   "Cross": "C1",
+   "Trait": "Yield",
+   "Generation": "P2",
+   "Mean": 30,
+   "N": 20,
+   "Variance": 12
+  },
+  {
+   "Cross": "C1",
+   "Trait": "Yield",
+   "Generation": "F1",
+   "Mean": 60,
+   "N": 20,
+   "Variance": 18
+  },
+  {
+   "Cross": "C1",
+   "Trait": "Yield",
+   "Generation": "F2",
+   "Mean": 48,
+   "N": 100,
+   "Variance": 85
+  },
+  {
+   "Cross": "C1",
+   "Trait": "Yield",
+   "Generation": "BC1",
+   "Mean": 53,
+   "N": 50,
+   "Variance": 48
+  },
+  {
+   "Cross": "C1",
+   "Trait": "Yield",
+   "Generation": "BC2",
+   "Mean": 41,
+   "N": 50,
+   "Variance": 42
+  }
+ ]
+}

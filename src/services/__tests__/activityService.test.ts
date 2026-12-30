@@ -18,6 +18,8 @@ describe("usage recording", () => {
     expect(activityModule("/field-layout/generate")).toBe("field_layout");
     expect(activityModule("/persistence/analysis-runs/private-id")).toBe("persistent_analysis");
     expect(activityModule("/health")).toBeNull();
+    expect(activityModule("/analysis/generation-mean")).toBe("generation_mean_analysis");
+    expect(activityModule("/export/generation-mean/word")).toBe("generation_mean_analysis");
   });
   it("does not submit an event while signed out", async () => {
     mocks.session.mockResolvedValue({ data: { session: null } });
