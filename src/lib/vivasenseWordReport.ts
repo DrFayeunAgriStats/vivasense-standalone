@@ -1,3 +1,4 @@
+import { PLATFORM_CITATION } from "@/lib/platformCitation";
 /**
  * VivaSense — Unified branded Word (.docx) report builder.
  *
@@ -374,7 +375,7 @@ export function buildVivaSenseDocument(input: VsDocumentInput): Document {
           },
         },
         footers: { default: buildFooter() },
-        children: [...vsHeader(input.header), ...input.body],
+        children: [...vsHeader(input.header), ...input.body, new Paragraph({ text: "Cite VivaSense", keepNext: true }), new Paragraph(PLATFORM_CITATION)],
       },
     ],
   });
