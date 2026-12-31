@@ -241,6 +241,17 @@ export interface GeneticParametersTraitResult {
   breeding_implication?: string | null;
   interpretation?: string | null;
   data_warnings?: string[];
+  /**
+   * Audit 2026-12-18 (owner item 9/F-02): the R engine's own scientific-
+   * validity warnings (negative/near-degenerate variance components, weak
+   * genotype signal, heritability that could not be computed or is very
+   * low, a numerically-degenerate/near-constant trait, etc.) -- distinct
+   * from data_warnings, which covers input/balance problems only. Added
+   * because the backend computed these all along but no route surfaced
+   * them until this fix, so they never reached this panel or the exported
+   * reports.
+   */
+  scientific_warnings?: string[];
   error?: string | null;
   analysis_context?: {
     is_single_environment?: boolean;
