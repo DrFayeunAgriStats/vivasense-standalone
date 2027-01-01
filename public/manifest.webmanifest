@@ -2,7 +2,7 @@
   "name": "VivaSense",
   "short_name": "VivaSense",
   "description": "Agricultural statistics platform for plant breeding and agronomy research.",
-  "start_url": "/",
+  "start_url": "/workspace",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -12,3 +12,4 @@
     { "src": "/favicon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
+

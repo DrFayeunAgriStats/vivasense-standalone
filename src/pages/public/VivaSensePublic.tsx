@@ -1,0 +1,249 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import {
+  ArrowRight, ArrowUpRight, BarChart3, BookOpen, CalendarDays, CheckCircle2,
+  ClipboardList, Download, FlaskConical, GraduationCap, Leaf, Menu, Play,
+  ShieldCheck, Users, X, CirclePlay,
+} from "lucide-react";
+import { Logo } from "@/components/Logo";
+import {
+  EPISODE_01, EPISODE_THUMBNAIL, EPISODE_TITLE, WEEKLY_ARCHIVE, PRACTICE_CSV,
+  YOUTUBE_CHANNEL, YOUTUBE_VIDEO, RELEASE_TIME, episodeReleased, hasAuthCallback,
+  PUBLICATION, FIA, ARTICLE, PRACTICAL,
+} from "./weeklyContent";
+import "./public.css";
+
+const nav = [
+  { label: "Platform", href: "/#platform" },
+  { label: "Learn", href: WEEKLY_ARCHIVE },
+  { label: "Validation", href: "/#validation" },
+  { label: "Community", href: "/#community" },
+  { label: "Research", href: "/#research" },
+];
+
+function useReleaseStatus() {
+  const [released, setReleased] = useState(() => episodeReleased());
+  useEffect(() => {
+    if (released) return;
+    const id = window.setTimeout(() => setReleased(episodeReleased()), Math.max(0, RELEASE_TIME - Date.now()));
+    return () => window.clearTimeout(id);
+  }, [released]);
+  return released;
+}
+
+function PublicShell({ children, title }: { children: ReactNode; title?: string }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    const previous = document.title;
+    document.title = title || "VivaSense Stat — Agricultural Statistics & Learning";
+    return () => { document.title = previous; };
+  }, [title]);
+  useEffect(() => {
+    setMenuOpen(false);
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      target?.scrollIntoView();
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
+
+  return (
+    <div className="vsp">
+      <a className="vsp-skip" href="#public-main">Skip to main content</a>
+      <header className="vsp-header">
+        <div className="vsp-container vsp-header-inner">
+          <Link to="/" className="vsp-brand" aria-label="VivaSense home">
+            <Logo className="vsp-logo" />
+          </Link>
+          <nav aria-label="Main navigation" className="vsp-desktop-nav">
+            {nav.map(({ label, href }) => <Link key={label} to={href} aria-current={label === "Learn" && pathname.startsWith(WEEKLY_ARCHIVE) ? "page" : undefined}>{label}</Link>)}
+          </nav>
+          <a className="vsp-button vsp-button-primary vsp-header-cta" href="/workspace">Open workspace <ArrowRight size={17} aria-hidden="true" /></a>
+          <button className="vsp-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="vsp-mobile-nav" aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen(v => !v)}>
+            {menuOpen ? <X size={25} /> : <Menu size={25} />}
+          </button>
+        </div>
+        {menuOpen && <nav className="vsp-mobile-nav" id="vsp-mobile-nav" aria-label="Mobile navigation">
+          {nav.map(({ label, href }) => <Link key={label} to={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
+          <a href="/workspace" className="vsp-button vsp-button-primary">Open workspace <ArrowRight size={17} aria-hidden="true" /></a>
+        </nav>}
+      </header>
+      <main id="public-main">{children}</main>
+      <footer className="vsp-footer">
+        <div className="vsp-container vsp-footer-grid">
+          <div><Link to="/" aria-label="VivaSense home"><Logo theme="white" className="vsp-footer-logo" /></Link><p>Statistical analysis and practical learning for agricultural research.</p></div>
+          <div><h3>Explore</h3><a href="/workspace">Analysis workspace</a><Link to={WEEKLY_ARCHIVE}>VivaSense Weekly</Link><Link to="/#validation">Scientific validation</Link></div>
+          <div><h3>Connect</h3><a href={YOUTUBE_CHANNEL}>VivaSense on YouTube <ArrowUpRight size={14} aria-hidden="true" /></a><a href={FIA}>Field to Insight Academy <ArrowUpRight size={14} aria-hidden="true" /></a><a href="https://fayeun.com.ng">Dr. Lawrence Stephen Fayeun <ArrowUpRight size={14} aria-hidden="true" /></a></div>
+        </div>
+        <div className="vsp-container vsp-footer-bottom">VivaSense Stat · Developed by Field to Insight Academy. Academic affiliation of project lead: FUTA. Not an official university platform.</div>
+      </footer>
+    </div>
+  );
+}
+
+const groupMeans = [
+  { label: "A", value: 4.400 },
+  { label: "B", value: 5.133 },
+  { label: "C", value: 4.000 },
+  { label: "D", value: 5.633 },
+];
+function TrialPreview() {
+  return (
+    <div className="vsp-product" role="group" aria-label="Illustrative descriptive statistics example using the episode one practice dataset">
+      <div className="vsp-product-top"><Logo theme="white" className="vsp-product-logo" /><span>Practice example</span></div>
+      <div className="vsp-product-content">
+        <div className="vsp-product-sidebar" aria-hidden="true">
+          <span className="vsp-product-selected"><BarChart3 size={17} /> Analysis</span>
+          <span><ClipboardList size={17} /> Data</span>
+          <span><FlaskConical size={17} /> Design</span>
+          <span><CheckCircle2 size={17} /> Results</span>
+        </div>
+        <div className="vsp-product-main">
+          <div className="vsp-product-heading"><div><h2>Mean grain yield by genotype</h2><p>Simulated maize data · t/ha</p></div><span className="vsp-sample">12 observations</span></div>
+          <div className="vsp-chart">
+            <div className="vsp-chart-axis" aria-hidden="true"><span>6</span><span>4</span><span>2</span><span>0</span></div>
+            <div className="vsp-chart-grid">
+              {groupMeans.map(({label, value}) => <div key={label} className="vsp-chart-column"><div className="vsp-chart-bar-wrap"><div className="vsp-chart-bar" style={{ height: (value / 6 * 100) + "%" }}><span>{value.toFixed(2)}</span></div></div><span className="vsp-chart-label">{label}</span></div>)}
+            </div>
+          </div>
+          <p className="vsp-chart-note">A–D are four genotypes, each with three replications. Bars show means only; no error bars or significance claims.</p>
+          <div className="vsp-product-result"><span><strong>4.792</strong>Overall mean (t/ha)</span><span><strong>0.679</strong>Sample SD (t/ha)</span><span><strong>14.17%</strong>Pooled CV</span></div>
+        </div>
+      </div>
+      <div className="vsp-product-bottom"><span><FlaskConical size={17} /> Experimental design</span><span><BarChart3 size={17} /> ANOVA</span><span><Leaf size={17} /> Genotype-by-environment</span></div>
+    </div>
+  );
+}
+function TextLink({ to, children }: { to: string; children: ReactNode }) {
+  return to === "/workspace" ? <a className="vsp-text-link" href={to}>{children} <ArrowRight size={16} aria-hidden="true" /></a> : to.startsWith("https://") ? <a className="vsp-text-link" href={to}>{children} <ArrowUpRight size={16} aria-hidden="true" /></a> : <Link className="vsp-text-link" to={to}>{children} <ArrowRight size={16} aria-hidden="true" /></Link>;
+}
+
+function FeaturedEpisode({ archive = false }: { archive?: boolean }) {
+  const released = useReleaseStatus();
+  return (
+    <article className="vsp-episode-card">
+      <Link to={EPISODE_01} className="vsp-episode-cover" aria-label={"Open episode one: " + EPISODE_TITLE}>
+        <img src={EPISODE_THUMBNAIL} alt="VivaSense Weekly episode one thumbnail: Before ANOVA" width={1280} height={720} loading="lazy" />
+        <span className="vsp-duration">5:06</span>
+      </Link>
+      <div className="vsp-episode-text">
+        <div className="vsp-meta"><span>Episode 01</span><span><CalendarDays size={15} aria-hidden="true" /> 4 January 2027</span></div>
+        <h3>{EPISODE_TITLE}</h3>
+        <p>Learn to use descriptive statistics to check your data before analysis of variance. Work through a simulated maize trial with an actual VivaSense demonstration and a downloadable practice CSV.</p>
+        {!released && <p className="vsp-release">Video scheduled for Monday, 4 January · 8:00 a.m. WAT.</p>}
+        <div className="vsp-actions">
+          <Link to={EPISODE_01} className="vsp-button vsp-button-primary">{released ? "Watch & practise" : "Explore episode"} <ArrowRight size={17} aria-hidden="true" /></Link>
+          <a href={PRACTICE_CSV} download className="vsp-button vsp-button-outline"><Download size={17} aria-hidden="true" /> Practice CSV</a>
+        </div>
+        {!archive && <TextLink to={WEEKLY_ARCHIVE}>Browse all lessons</TextLink>}
+      </div>
+    </article>
+  );
+}
+
+export function VivaSenseHome() {
+  const { search, hash } = useLocation();
+  if (hasAuthCallback(search, hash)) return <Navigate to={"/workspace" + search + hash} replace />;
+  return (
+    <PublicShell>
+      <section className="vsp-hero" id="platform">
+        <div className="vsp-container vsp-hero-inner">
+          <div className="vsp-hero-copy">
+            <h1>From field trials to <span>confident decisions.</span></h1>
+            <div className="vsp-gold-rule" />
+            <p>Statistical analysis for agricultural researchers, educators and students.</p>
+            <div className="vsp-actions">
+              <a href="/workspace" className="vsp-button vsp-button-primary">Start an analysis <ArrowRight size={19} aria-hidden="true" /></a>
+              <Link to={WEEKLY_ARCHIVE} className="vsp-button vsp-button-outline"><Play size={17} aria-hidden="true" /> Watch & practise</Link>
+            </div>
+            <p className="vsp-small">Open the analysis workspace. Sign in or create an account to get started.</p>
+          </div>
+          <TrialPreview />
+        </div>
+        <div className="vsp-field-photo" role="img" aria-label="Illustrative landscape of green agricultural research plots" />
+      </section>
+      <div className="vsp-workflow" aria-label="Research workflow"><span>Design</span><i/><span>Analyse</span><i/><span>Interpret</span><i/><span>Report</span></div>
+      <section className="vsp-section vsp-container vsp-pillars" aria-label="Explore the VivaSense ecosystem">
+        <article><BookOpen className="vsp-card-icon" size={35} aria-hidden="true"/><h2>Learn with VivaSense</h2><p>Practical lessons, worked examples and downloadable datasets for agricultural statistics.</p><TextLink to={WEEKLY_ARCHIVE}>Explore learning resources</TextLink></article>
+        <article><ShieldCheck className="vsp-card-icon" size={35} aria-hidden="true"/><h2>Scientific validation</h2><p>Transparent methods, benchmark evidence and clear boundaries for research-beta features.</p><TextLink to="/#validation">See validation approach</TextLink></article>
+        <article><Users className="vsp-card-icon" size={35} aria-hidden="true"/><h2>Join the community</h2><p>Practise regularly, share insights and contribute feedback to improve agricultural data analysis.</p><TextLink to="/#community">Get involved</TextLink></article>
+      </section>
+      <section id="weekly" className="vsp-weekly-section">
+        <div className="vsp-container vsp-section">
+          <div className="vsp-section-heading"><div><p className="vsp-eyebrow">A new lesson every Monday</p><h2>VivaSense Weekly</h2><p>One statistical concept, a five-minute demonstration and a practical exercise.</p></div><a className="vsp-text-link" href={YOUTUBE_CHANNEL}><CirclePlay size={21} aria-hidden="true"/> Subscribe on YouTube <ArrowUpRight size={16} aria-hidden="true" /></a></div>
+          <FeaturedEpisode/>
+        </div>
+      </section>
+      <section className="vsp-container vsp-section" id="audiences">
+        <h2 className="vsp-heading">Choose your starting point</h2>
+        <div className="vsp-audiences">
+          <article><FlaskConical size={27} aria-hidden="true"/><h3>Researchers</h3><p>Plan experiments and analyse your research data with appropriate statistical methods.</p><TextLink to="/workspace">Start an analysis</TextLink></article>
+          <article><GraduationCap size={27} aria-hidden="true"/><h3>Educators</h3><p>Use worked examples and practice datasets in statistics teaching and practical classes.</p><TextLink to={WEEKLY_ARCHIVE}>Find teaching resources</TextLink></article>
+          <article><BookOpen size={27} aria-hidden="true"/><h3>Students</h3><p>Build confidence by following step-by-step tutorials and practising with example data.</p><TextLink to={EPISODE_01}>Try the first lesson</TextLink></article>
+        </div>
+      </section>
+      <section id="validation" className="vsp-validation">
+        <div className="vsp-container vsp-section vsp-validation-grid">
+          <div><p className="vsp-eyebrow">Scientific rigour</p><h2 className="vsp-heading">Evidence before claims.</h2><p>VivaSense is developed for agricultural research with method-specific benchmarking and progressive verification. The published development paper reports internal comparisons with R and GenStat for selected methods; comprehensive scientific and usability evaluation is ongoing.</p><TextLink to={PUBLICATION}>Read the development paper</TextLink><TextLink to="https://zenodo.org/records/25391075">View published conference proceedings</TextLink></div>
+          <div className="vsp-validation-card"><h3>Methods and release status</h3><ul><li><CheckCircle2 size={19} aria-hidden="true"/><span><strong>Core workflows</strong>Experimental design, field data capture, ANOVA and other analyses available in the workspace.</span></li><li><ShieldCheck size={19} aria-hidden="true"/><span><strong>Research beta</strong>Episode 01 demonstrates descriptive statistics; formal scientific review is pending. Check method-specific status inside the workspace.</span></li><li><FlaskConical size={19} aria-hidden="true"/><span><strong>Advanced methods</strong>Genotype-by-environment analysis and other advanced workflows are subject to release-specific controls and availability.</span></li></ul><p className="vsp-small">Benchmark agreement is not a substitute for checking your design, assumptions and interpretation.</p></div>
+        </div>
+      </section>
+      <section id="community" className="vsp-container vsp-section vsp-community">
+        <div><Users size={39} className="vsp-card-icon" aria-hidden="true"/><h2 className="vsp-heading">Learn together. Improve VivaSense together.</h2><p>Join a growing learning community of agricultural researchers, educators and students. Practise weekly, discuss analyses and share constructive feedback.</p></div>
+        <div className="vsp-actions"><a href={FIA + "/contact"} className="vsp-button vsp-button-primary">Express interest <ArrowRight size={17} aria-hidden="true"/></a><a href={YOUTUBE_CHANNEL} className="vsp-button vsp-button-outline"><CirclePlay size={20} aria-hidden="true"/> Follow the series</a><p className="vsp-small">Contact Field to Insight Academy and mention VivaSense Weekly.</p></div>
+      </section>
+      <section id="research" className="vsp-research">
+        <div className="vsp-container vsp-section vsp-research-inner"><div><p className="vsp-eyebrow">Research &amp; academic development</p><h2 className="vsp-heading">Built for research, teaching and capacity building.</h2><p>Developed by Field to Insight Academy (FIA), led by Dr. Lawrence Stephen Fayeun, Reader in Plant Breeding and Seed Science, Federal University of Technology, Akure (FUTA).</p><p className="vsp-small">FUTA is the project lead’s academic affiliation, not an institutional endorsement of the platform.</p><div className="vsp-actions"><TextLink to={PUBLICATION}>Explore the research</TextLink><TextLink to={FIA}>Training through Field to Insight Academy</TextLink></div></div></div>
+      </section>
+    </PublicShell>
+  );
+}
+
+export function VivaSenseWeekly() {
+  return (
+    <PublicShell title="VivaSense Weekly — Practical Agricultural Statistics">
+      <section className="vsp-page-hero"><div className="vsp-container"><Link className="vsp-breadcrumb" to="/">Home</Link><p className="vsp-eyebrow">Learn with VivaSense</p><h1>VivaSense Weekly</h1><p>Every Monday, explore one practical agricultural statistics concept, watch a short demonstration and try it yourself with a practice dataset.</p><a href={YOUTUBE_CHANNEL} className="vsp-button vsp-button-outline"><CirclePlay size={19} aria-hidden="true"/> Subscribe on YouTube <ArrowUpRight size={16} aria-hidden="true"/></a></div></section>
+      <section className="vsp-container vsp-section"><h2 className="vsp-heading">Lesson library</h2><FeaturedEpisode archive/></section>
+      <section className="vsp-container vsp-credit"><p><strong>Produced by the VivaSense Learning Team</strong><br/>Led by Dr. Lawrence Stephen Fayeun · Field to Insight Academy<br/>Academic affiliation: Federal University of Technology, Akure (FUTA)</p></section>
+    </PublicShell>
+  );
+}
+
+export function VivaSenseWeeklyEpisode() {
+  const released = useReleaseStatus();
+  const [play, setPlay] = useState(false);
+  return (
+    <PublicShell title={EPISODE_TITLE + " | VivaSense Weekly 01"}>
+      <section className="vsp-page-hero"><div className="vsp-container"><Link className="vsp-breadcrumb" to={WEEKLY_ARCHIVE}>VivaSense Weekly</Link><div className="vsp-meta"><span>Episode 01</span><span><CalendarDays size={15} aria-hidden="true"/> Monday, 4 January 2027</span><span>5:06</span></div><h1>{EPISODE_TITLE}</h1><p>Descriptive statistics in agricultural research: understand the centre, spread and structure of your dataset before fitting an analysis of variance (ANOVA) model.</p></div></section>
+      <section className="vsp-container vsp-section vsp-lesson-grid">
+        <div>
+          <div className="vsp-video">
+            {play && released ? <iframe title="VivaSense Weekly episode 01 YouTube tutorial" src="https://www.youtube-nocookie.com/embed/J4qftSQlqLk?autoplay=1" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : <>
+              <img src={EPISODE_THUMBNAIL} alt="Before ANOVA, understand your data first — VivaSense Weekly episode 01" width={1280} height={720}/>
+              {released && <button className="vsp-play" onClick={() => setPlay(true)} aria-label="Play episode on YouTube"><Play size={27} fill="currentColor" aria-hidden="true"/></button>}
+            </>}
+          </div>
+          {released ? <p className="vsp-small"><a href={YOUTUBE_VIDEO} className="vsp-text-link"><CirclePlay size={18} aria-hidden="true"/> Watch directly on YouTube <ArrowUpRight size={15} aria-hidden="true"/></a></p> : <p className="vsp-release">Video scheduled for Monday, 4 January 2027, 8:00 a.m. WAT. The practice dataset is available now.</p>}
+          <div className="vsp-actions vsp-mobile-lesson-actions">
+            <a href={PRACTICE_CSV} download className="vsp-button vsp-button-primary"><Download size={17} aria-hidden="true"/> Download CSV</a>
+            <a href="/workspace" className="vsp-button vsp-button-outline">Start an analysis <ArrowRight size={17} aria-hidden="true"/></a>
+          </div>
+          <h2 className="vsp-heading">What you will learn</h2>
+          <ul className="vsp-list"><li>Check the dataset's variables, sample size, range and missing values.</li><li>Use the mean, median, sample standard deviation and coefficient of variation to describe grain yield.</li><li>Compare genotype summaries without treating differences as statistical significance.</li></ul>
+          <h2 className="vsp-heading">Practical demonstration</h2>
+          <ol className="vsp-list vsp-ordered"><li>Download the simulated maize-yield CSV. It contains 12 plot records, four genotypes and three replications per genotype.</li><li>Open the VivaSense workspace, select Descriptive Statistics and upload the CSV.</li><li>Summarise <code>GrainYield_t_ha</code>; compare the results across genotypes and examine their distributions.</li><li>Inspect unusual values and the experimental design before proceeding to ANOVA. A descriptive summary alone cannot establish significance or verify all ANOVA assumptions.</li></ol>
+          <div className="vsp-answer"><h3>Check your results</h3><div className="vsp-answer-grid"><span>Mean<strong>4.792 t/ha</strong></span><span>Median<strong>4.800 t/ha</strong></span><span>Sample SD<strong>0.679 t/ha</strong></span><span>Pooled CV<strong>14.17%</strong></span></div><p>Range: 3.8–5.8 t/ha. The pooled descriptive CV is calculated across all 12 observations; it is not the ANOVA residual CV.</p></div>
+          <p className="vsp-note"><strong>Research beta — scientific review pending.</strong> Use this demonstration for learning. Verify the method and interpretation for real research.</p>
+        </div>
+        <aside className="vsp-lesson-aside">
+          <div className="vsp-resource-card"><h2>Practise with the dataset</h2><p>Simulated maize trial · CSV · 12 rows</p><a href={PRACTICE_CSV} download className="vsp-button vsp-button-primary"><Download size={19} aria-hidden="true"/> Download practice CSV</a><a href="/workspace" className="vsp-button vsp-button-outline">Open VivaSense <ArrowRight size={17} aria-hidden="true"/></a></div>
+          <div className="vsp-resource-card"><h2>Continue learning</h2>{released ? <><TextLink to={ARTICLE}>Read the academic article</TextLink><TextLink to={PRACTICAL}>Follow FIA's guided practical</TextLink></> : <p>Companion article and guided practical are planned for the Monday launch.</p>}<TextLink to={WEEKLY_ARCHIVE}>All VivaSense Weekly lessons</TextLink></div>
+          <div className="vsp-resource-card"><h2>Join the conversation</h2><p>Share your results and feedback with the VivaSense learning community.</p><TextLink to={FIA + "/contact"}>Express interest through FIA</TextLink><TextLink to={YOUTUBE_CHANNEL}>Follow VivaSense on YouTube</TextLink></div>
+        </aside>
+      </section>
+      <section className="vsp-container vsp-credit"><p><strong>Produced by the VivaSense Learning Team</strong><br/>Led by Dr. Lawrence Stephen Fayeun · Field to Insight Academy<br/>Academic affiliation: Federal University of Technology, Akure (FUTA)</p></section>
+    </PublicShell>
+  );
+}

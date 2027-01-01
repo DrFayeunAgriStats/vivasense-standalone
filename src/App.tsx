@@ -101,7 +101,7 @@ function App() {
                 </VivaSenseAuthGuard>
               }
             />
-            <Route path="/" element={<Navigate to="/workspace" replace />} />
+            <Route path="/" element={<Navigate to={"/workspace" + window.location.search + window.location.hash} replace />} />
           </Routes>
           {import.meta.env.VITE_ASK_VIVASENSE !== "false" && (
             <SupportPilot />
@@ -115,3 +115,4 @@ function App() {
 }
 
 export default App;
+

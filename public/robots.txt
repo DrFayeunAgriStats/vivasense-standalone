@@ -1,8 +1,11 @@
 User-agent: *
 Allow: /$
 Allow: /auth
+Allow: /learning/weekly
+Allow: /learning/datasets
 Disallow: /workspace
 Disallow: /workspace-v2
 Disallow: /data-capture
 
 Sitemap: https://www.vivasensestat.com/sitemap.xml
+
