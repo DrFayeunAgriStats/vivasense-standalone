@@ -91,7 +91,7 @@ const groupMeans = [
 ];
 function TrialPreview() {
   return (
-    <div className="vsp-product" aria-label="Illustrative descriptive statistics example using the episode one practice dataset">
+    <div className="vsp-product" role="group" aria-label="Illustrative descriptive statistics example using the episode one practice dataset">
       <div className="vsp-product-top"><Logo theme="white" className="vsp-product-logo" /><span>Practice example</span></div>
       <div className="vsp-product-content">
         <div className="vsp-product-sidebar" aria-hidden="true">
@@ -226,6 +226,10 @@ export function VivaSenseWeeklyEpisode() {
             </>}
           </div>
           {released ? <p className="vsp-small"><a href={YOUTUBE_VIDEO} className="vsp-text-link"><CirclePlay size={18} aria-hidden="true"/> Watch directly on YouTube <ArrowUpRight size={15} aria-hidden="true"/></a></p> : <p className="vsp-release">Video scheduled for Monday, 4 January 2027, 8:00 a.m. WAT. The practice dataset is available now.</p>}
+          <div className="vsp-actions vsp-mobile-lesson-actions">
+            <a href={PRACTICE_CSV} download className="vsp-button vsp-button-primary"><Download size={17} aria-hidden="true"/> Download CSV</a>
+            <a href="/workspace" className="vsp-button vsp-button-outline">Start an analysis <ArrowRight size={17} aria-hidden="true"/></a>
+          </div>
           <h2 className="vsp-heading">What you will learn</h2>
           <ul className="vsp-list"><li>Check the dataset's variables, sample size, range and missing values.</li><li>Use the mean, median, sample standard deviation and coefficient of variation to describe grain yield.</li><li>Compare genotype summaries without treating differences as statistical significance.</li></ul>
           <h2 className="vsp-heading">Practical demonstration</h2>
