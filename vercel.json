@@ -1,8 +1,11 @@
 {
   "rewrites": [
+    { "source": "/learning/weekly", "destination": "/weekly-archive.html" },
+    { "source": "/learning/weekly/before-anova", "destination": "/weekly-episode-01.html" },
     {
       "source": "/(.*)",
       "destination": "/index.html"
     }
   ]
 }
+

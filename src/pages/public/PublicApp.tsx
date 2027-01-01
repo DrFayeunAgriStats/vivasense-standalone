@@ -1,0 +1,13 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { VivaSenseHome, VivaSenseWeekly, VivaSenseWeeklyEpisode } from "./VivaSensePublic";
+import { EPISODE_01, WEEKLY_ARCHIVE } from "./weeklyContent";
+
+// The public site does not initialise Supabase or download the analysis engine.
+// Workspace actions intentionally use regular links to enter the existing app.
+export default function PublicApp() {
+  return <BrowserRouter><Routes>
+    <Route path="/" element={<VivaSenseHome />} />
+    <Route path={WEEKLY_ARCHIVE} element={<VivaSenseWeekly />} />
+    <Route path={EPISODE_01} element={<VivaSenseWeeklyEpisode />} />
+  </Routes></BrowserRouter>;
+}
