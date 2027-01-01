@@ -1,5 +1,9 @@
 {
   "rewrites": [
+    { "source": "/platform", "destination": "/platform.html" },
+    { "source": "/validation", "destination": "/validation.html" },
+    { "source": "/community", "destination": "/community.html" },
+    { "source": "/research", "destination": "/research.html" },
     { "source": "/learning/weekly", "destination": "/weekly-archive.html" },
     { "source": "/learning/weekly/before-anova", "destination": "/weekly-episode-01.html" },
     {
