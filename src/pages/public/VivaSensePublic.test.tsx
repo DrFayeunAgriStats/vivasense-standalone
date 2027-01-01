@@ -9,6 +9,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -20,6 +21,7 @@ describe("VivaSense public homepage", () => {
     expect(screen.getAllByRole("link", { name: /Explore episode|Watch & practise/i }).some(link => link.getAttribute("href") === EPISODE_01)).toBe(true);
     expect(screen.getByRole("link", { name: "Practice CSV" })).toHaveAttribute("href", PRACTICE_CSV);
     expect(screen.getByText(/no error bars or significance claims/i)).toBeInTheDocument();
+    expect(screen.getByText("Overall descriptive CV")).toBeInTheDocument();
     const toggle = screen.getByRole("button", { name: "Open navigation" });
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -39,6 +41,23 @@ describe("VivaSense public homepage", () => {
 });
 
 describe("VivaSense Weekly episode one", () => {
+  it("links directly to the gated descriptive module without changing the practice CSV", () => {
+    vi.stubEnv("VITE_DESCRIPTIVE_STATISTICS_V1", "true");
+    render(<MemoryRouter initialEntries={[EPISODE_01]}><VivaSenseWeeklyEpisode/></MemoryRouter>);
+    for (const link of screen.getAllByRole("link", { name: /Try this example in VivaSense/ })) {
+      expect(link).toHaveAttribute("href", "/basic-statistics/descriptive");
+    }
+    expect(screen.getByRole("link", {name:/Download practice CSV/i})).toHaveAttribute("href", PRACTICE_CSV);
+    expect(screen.getByText(/overall descriptive CV is 100/i)).toBeInTheDocument();
+  });
+
+  it("falls back to ordinary workspace when descriptive module is gated off", () => {
+    vi.stubEnv("VITE_DESCRIPTIVE_STATISTICS_V1", "false");
+    render(<MemoryRouter initialEntries={[EPISODE_01]}><VivaSenseWeeklyEpisode/></MemoryRouter>);
+    expect(screen.queryByRole("link", { name: /Try this example/ })).not.toBeInTheDocument();
+    for (const link of screen.getAllByRole("link", {name:"Open VivaSense workspace"})) expect(link).toHaveAttribute("href", "/workspace");
+  });
+
   it("keeps the archive public and the video scheduled until 08:00 WAT", () => {
     vi.useFakeTimers();
     vi.setSystemTime(RELEASE_TIME - 1000);

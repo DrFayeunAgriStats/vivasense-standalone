@@ -8,7 +8,7 @@
  */
 import { useState } from "react";
 import {
-  ArrowRight, CheckCircle2, Clock, Download, FileSpreadsheet,
+  ArrowRight, CheckCircle2, Clock, Download, FileSpreadsheet, AlertCircle,
   History as HistoryIcon, Loader2,
 } from "lucide-react";
 import { pl } from "@/lib/utils";
@@ -91,7 +91,7 @@ export function RecentAnalysesV3({ rows, loading, onOpen, onViewAll }: Props) {
       ) : (
         <>
         <p className="mb-2 text-[11px] text-muted-foreground">
-          Reopen is available only for completed RCBD analyses with a linked saved run.
+          A completed calculation is not necessarily a saved result. Reopen is available only for completed RCBD analyses with a linked saved run.
           For CRD and other session-only analyses, download the Word report immediately after each run.
         </p>
         <ul className="flex flex-col gap-2">
@@ -100,14 +100,15 @@ export function RecentAnalysesV3({ rows, loading, onOpen, onViewAll }: Props) {
             const metrics = resolveMetrics(r.analysis_type, r.result_summary, 5);
             const rt = runtime(r.execution_time_ms);
             const canReopen = hasPersistentRcbdReport(r);
+            const completed = r.analysis_status === "success";
             return (
               <li key={r.id}>
                 <div className="group w-full rounded-lg border border-border bg-card p-4 text-left shadow-sm transition-all hover:border-primary/40 hover:shadow-md">
                   {/* Title row */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <span className={`h-6 w-[3px] shrink-0 rounded ${accent.pip}`} aria-hidden />
-                      <span className="truncate text-[13px] font-semibold text-foreground">
+                      <span className="min-w-0 break-words text-[13px] font-semibold text-foreground">
                         {r.analysis_title || analysisLabel(r.analysis_type)}
                       </span>
                       <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${accent.tag}`}>
@@ -119,7 +120,7 @@ export function RecentAnalysesV3({ rows, loading, onOpen, onViewAll }: Props) {
                         </span>
                       )}
                     </div>
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
                       {canReopen && (
                         <button
                           type="button"
@@ -136,6 +137,7 @@ export function RecentAnalysesV3({ rows, loading, onOpen, onViewAll }: Props) {
                           {downloadingId === r.id ? "Downloading…" : "Report"}
                         </button>
                       )}
+                      {canReopen && <span className="text-[10px] font-medium text-primary">Saved run linked</span>}
                       {canReopen ? (
                         <button
                           type="button"
@@ -148,7 +150,7 @@ export function RecentAnalysesV3({ rows, loading, onOpen, onViewAll }: Props) {
                       ) : (
                         <span
                           className="text-[10px] font-medium text-muted-foreground"
-                          title="This record has no recoverable saved result. Download reports immediately after session-only analyses."
+                          title={completed ? "The calculation completed, but this history entry has no linked saved result." : "This failed run has no completed result to reopen."}
                         >
                           Not reopenable
                         </span>
@@ -157,8 +159,8 @@ export function RecentAnalysesV3({ rows, loading, onOpen, onViewAll }: Props) {
                   </div>
 
                   {/* Metrics row (only real, present values) */}
-                  {metrics.length > 0 && (
-                    <div className="mt-2.5 flex items-end justify-between gap-3 border-t border-border/60 pt-2.5">
+                  {completed && metrics.length > 0 && (
+                    <div className="mt-2.5 flex flex-wrap items-end justify-between gap-3 border-t border-border/60 pt-2.5">
                       <div className="flex flex-wrap gap-x-5 gap-y-1.5">
                         {metrics.map((m) => (
                           <div key={m.label} className="min-w-0">
@@ -167,22 +169,21 @@ export function RecentAnalysesV3({ rows, loading, onOpen, onViewAll }: Props) {
                           </div>
                         ))}
                       </div>
-                      <div className="flex shrink-0 items-center gap-2.5 border-l border-border pl-3">
-                        <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600">
-                          <CheckCircle2 className="h-3 w-3" /> Success
-                        </span>
-                        {rt && (
-                          <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                            <Clock className="h-3 w-3" /> {rt}
-                          </span>
-                        )}
-                      </div>
+
                     </div>
                   )}
 
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {completed ? (
+                      <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Calculation completed</span>
+                    ) : (
+                      <span className="flex items-center gap-1 text-[11px] font-semibold text-destructive"><AlertCircle className="h-3.5 w-3.5" aria-hidden="true" /> Failed</span>
+                    )}
+                    {rt && <span className="flex items-center gap-1 text-[11px] text-muted-foreground"><Clock className="h-3 w-3" aria-hidden="true" /> {rt}</span>}
+                  </div>
                   {/* Meta */}
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] text-muted-foreground">
-                    {r.dataset_name && <span>{r.dataset_name}</span>}
+                    {r.dataset_name && <span className="max-w-full break-all">{r.dataset_name}</span>}
                     {r.traits && r.traits.length > 0 && (
                       <><span className="text-border">·</span><span>{pl(r.traits.length, "trait")}</span></>
                     )}

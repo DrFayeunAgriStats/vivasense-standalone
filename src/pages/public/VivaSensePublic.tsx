@@ -109,7 +109,7 @@ function TrialPreview() {
             </div>
           </div>
           <p className="vsp-chart-note">A–D are four genotypes, each with three replications. Bars show means only; no error bars or significance claims.</p>
-          <div className="vsp-product-result"><span><strong>4.792</strong>Overall mean (t/ha)</span><span><strong>0.679</strong>Sample SD (t/ha)</span><span><strong>14.17%</strong>Pooled CV</span></div>
+          <div className="vsp-product-result"><span><strong>4.792</strong>Overall mean (t/ha)</span><span><strong>0.679</strong>Sample SD (t/ha)</span><span><strong>14.17%</strong>Overall descriptive CV</span></div>
         </div>
       </div>
       <div className="vsp-product-bottom"><span><FlaskConical size={17} /> Experimental design</span><span><BarChart3 size={17} /> ANOVA</span><span><Leaf size={17} /> Genotype-by-environment</span></div>
@@ -187,7 +187,7 @@ export function VivaSenseHome() {
       <section id="validation" className="vsp-validation">
         <div className="vsp-container vsp-section vsp-validation-grid">
           <div><p className="vsp-eyebrow">Scientific rigour</p><h2 className="vsp-heading">Evidence before claims.</h2><p>VivaSense is developed for agricultural research with method-specific benchmarking and progressive verification. The published development paper reports internal comparisons with R and GenStat for selected methods; comprehensive scientific and usability evaluation is ongoing.</p><TextLink to={PUBLICATION}>Read the development paper</TextLink><TextLink to="https://zenodo.org/records/25391075">View published conference proceedings</TextLink></div>
-          <div className="vsp-validation-card"><h3>Methods and release status</h3><ul><li><CheckCircle2 size={19} aria-hidden="true"/><span><strong>Core workflows</strong>Experimental design, field data capture, ANOVA and other analyses available in the workspace.</span></li><li><ShieldCheck size={19} aria-hidden="true"/><span><strong>Research beta</strong>Episode 01 demonstrates descriptive statistics; formal scientific review is pending. Check method-specific status inside the workspace.</span></li><li><FlaskConical size={19} aria-hidden="true"/><span><strong>Advanced methods</strong>Genotype-by-environment analysis and other advanced workflows are subject to release-specific controls and availability.</span></li></ul><p className="vsp-small">Benchmark agreement is not a substitute for checking your design, assumptions and interpretation.</p></div>
+          <div className="vsp-validation-card"><h3>Methods and release status</h3><ul><li><CheckCircle2 size={19} aria-hidden="true"/><span><strong>Available workflows</strong>Experimental design, field data capture and ANOVA are accessible in the workspace within their stated scope. Availability is not scientific certification.</span></li><li><ShieldCheck size={19} aria-hidden="true"/><span><strong>Research beta · independently benchmarked</strong>Episode 01 demonstrates descriptive statistics; formal scientific review is pending. Check method-specific status inside the workspace.</span></li><li><FlaskConical size={19} aria-hidden="true"/><span><strong>Experimental beta / restricted methods</strong>Advanced methods are subject to method-specific release controls. Locked methods remain unavailable; exploratory results are not confirmatory evidence.</span></li></ul><p className="vsp-small">Benchmark agreement is not a substitute for checking your design, assumptions and interpretation.</p></div>
         </div>
       </section>
       <section id="community" className="vsp-container vsp-section vsp-community">
@@ -212,6 +212,11 @@ export function VivaSenseWeekly() {
 }
 
 export function VivaSenseWeeklyEpisode() {
+  // Native link crosses from the public entry into the existing authenticated app.
+  // Respect the same build-time gate, and never alter authentication or routes.
+  const descriptivePracticeEnabled = import.meta.env.VITE_DESCRIPTIVE_STATISTICS_V1 === "true";
+  const practiceHref = descriptivePracticeEnabled ? "/basic-statistics/descriptive" : "/workspace";
+  const practiceLabel = descriptivePracticeEnabled ? "Try this example in VivaSense" : "Open VivaSense workspace";
   const released = useReleaseStatus();
   const [play, setPlay] = useState(false);
   return (
@@ -228,17 +233,17 @@ export function VivaSenseWeeklyEpisode() {
           {released ? <p className="vsp-small"><a href={YOUTUBE_VIDEO} className="vsp-text-link"><CirclePlay size={18} aria-hidden="true"/> Watch directly on YouTube <ArrowUpRight size={15} aria-hidden="true"/></a></p> : <p className="vsp-release">Video scheduled for Monday, 4 January 2027, 8:00 a.m. WAT. The practice dataset is available now.</p>}
           <div className="vsp-actions vsp-mobile-lesson-actions">
             <a href={PRACTICE_CSV} download className="vsp-button vsp-button-primary"><Download size={17} aria-hidden="true"/> Download CSV</a>
-            <a href="/workspace" className="vsp-button vsp-button-outline">Start an analysis <ArrowRight size={17} aria-hidden="true"/></a>
+            <a href={practiceHref} className="vsp-button vsp-button-outline">{practiceLabel} <ArrowRight size={17} aria-hidden="true"/></a>
           </div>
           <h2 className="vsp-heading">What you will learn</h2>
           <ul className="vsp-list"><li>Check the dataset's variables, sample size, range and missing values.</li><li>Use the mean, median, sample standard deviation and coefficient of variation to describe grain yield.</li><li>Compare genotype summaries without treating differences as statistical significance.</li></ul>
           <h2 className="vsp-heading">Practical demonstration</h2>
-          <ol className="vsp-list vsp-ordered"><li>Download the simulated maize-yield CSV. It contains 12 plot records, four genotypes and three replications per genotype.</li><li>Open the VivaSense workspace, select Descriptive Statistics and upload the CSV.</li><li>Summarise <code>GrainYield_t_ha</code>; compare the results across genotypes and examine their distributions.</li><li>Inspect unusual values and the experimental design before proceeding to ANOVA. A descriptive summary alone cannot establish significance or verify all ANOVA assumptions.</li></ol>
-          <div className="vsp-answer"><h3>Check your results</h3><div className="vsp-answer-grid"><span>Mean<strong>4.792 t/ha</strong></span><span>Median<strong>4.800 t/ha</strong></span><span>Sample SD<strong>0.679 t/ha</strong></span><span>Pooled CV<strong>14.17%</strong></span></div><p>Range: 3.8–5.8 t/ha. The pooled descriptive CV is calculated across all 12 observations; it is not the ANOVA residual CV.</p></div>
+          <ol className="vsp-list vsp-ordered"><li>The simulated maize-yield dataset contains 12 plot records, four genotypes and three replications per genotype. Download it if you want a local copy.</li><li>{descriptivePracticeEnabled ? <>Open Descriptive Statistics using “Try this example in VivaSense”, sign in if prompted, then select “VivaSense Weekly 01 — maize yield (12 plots)” in the sample menu or upload the CSV.</> : <>Open the workspace and select Descriptive Statistics when available, then upload the CSV.</>}</li><li>Summarise <code>GrainYield_t_ha</code>; compare the results across genotypes and examine their distributions.</li><li>Inspect unusual values and the experimental design before proceeding to ANOVA. A descriptive summary alone cannot establish significance or verify all ANOVA assumptions.</li></ol>
+          <div className="vsp-answer"><h3>Check your results</h3><div className="vsp-answer-grid"><span>Mean<strong>4.792 t/ha</strong></span><span>Median<strong>4.800 t/ha</strong></span><span>Sample SD<strong>0.679 t/ha</strong></span><span>Overall descriptive CV<strong>14.17%</strong></span></div><p>Range: 3.8–5.8 t/ha. The overall descriptive CV is 100 × sample SD / overall mean, calculated across all 12 observations. It is not the ANOVA residual CV.</p></div>
           <p className="vsp-note"><strong>Research beta — scientific review pending.</strong> Use this demonstration for learning. Verify the method and interpretation for real research.</p>
         </div>
         <aside className="vsp-lesson-aside">
-          <div className="vsp-resource-card"><h2>Practise with the dataset</h2><p>Simulated maize trial · CSV · 12 rows</p><a href={PRACTICE_CSV} download className="vsp-button vsp-button-primary"><Download size={19} aria-hidden="true"/> Download practice CSV</a><a href="/workspace" className="vsp-button vsp-button-outline">Open VivaSense <ArrowRight size={17} aria-hidden="true"/></a></div>
+          <div className="vsp-resource-card"><h2>Practise with the dataset</h2><p>Simulated maize trial · CSV · 12 rows</p><a href={PRACTICE_CSV} download className="vsp-button vsp-button-primary"><Download size={19} aria-hidden="true"/> Download practice CSV</a><a href={practiceHref} className="vsp-button vsp-button-outline">{practiceLabel} <ArrowRight size={17} aria-hidden="true"/></a><p className="vsp-small">{descriptivePracticeEnabled ? "Sign in if prompted, then load the Episode 01 sample. Review the variable settings before running." : "Sign in to view currently available methods."}</p></div>
           <div className="vsp-resource-card"><h2>Continue learning</h2>{released ? <><TextLink to={ARTICLE}>Read the academic article</TextLink><TextLink to={PRACTICAL}>Follow FIA's guided practical</TextLink></> : <p>Companion article and guided practical are planned for the Monday launch.</p>}<TextLink to={WEEKLY_ARCHIVE}>All VivaSense Weekly lessons</TextLink></div>
           <div className="vsp-resource-card"><h2>Join the conversation</h2><p>Share your results and feedback with the VivaSense learning community.</p><TextLink to={FIA + "/contact"}>Express interest through FIA</TextLink><TextLink to={YOUTUBE_CHANNEL}>Follow VivaSense on YouTube</TextLink></div>
         </aside>

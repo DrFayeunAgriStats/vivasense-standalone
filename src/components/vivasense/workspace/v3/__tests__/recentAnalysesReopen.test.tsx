@@ -39,6 +39,7 @@ describe("Recent Analyses — saved-result availability", () => {
     expect(screen.queryByRole("button", { name: /^Open$/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Report$/ })).not.toBeInTheDocument();
     expect(screen.getByText("Not reopenable")).toBeInTheDocument();
+    expect(screen.getByText("Calculation completed")).toBeInTheDocument();
     expect(screen.getByText(/download the Word report immediately/i)).toBeInTheDocument();
     expect(onOpen).not.toHaveBeenCalled();
   });
@@ -57,6 +58,7 @@ describe("Recent Analyses — saved-result availability", () => {
     const onOpen = vi.fn();
     render(<RecentAnalysesV3 rows={[r]} onOpen={onOpen} />);
     expect(screen.getByRole("button", { name: /^Report$/ })).toBeInTheDocument();
+    expect(screen.getByText("Saved run linked")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Open$/ }));
     expect(onOpen).toHaveBeenCalledExactlyOnceWith(r);
     expect(screen.queryByText("Not reopenable")).not.toBeInTheDocument();
@@ -69,5 +71,7 @@ describe("Recent Analyses — saved-result availability", () => {
     ]} />);
     expect(screen.queryByRole("button", { name: /^Open$/ })).not.toBeInTheDocument();
     expect(screen.getAllByText("Not reopenable")).toHaveLength(2);
+    expect(screen.getByText("Failed")).toBeInTheDocument();
+    expect(screen.getAllByText("Calculation completed")).toHaveLength(1);
   });
 });
