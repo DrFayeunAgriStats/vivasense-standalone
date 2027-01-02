@@ -62,6 +62,27 @@ describe("General Correlation card", () => {
 });
 
 describe("Research Workspace overview", () => {
+  it("guides by research question without claiming model selection", async () => {
+    renderDashboard();
+    expect(screen.getByRole("heading", {name: "What would you like to investigate?"})).toBeInTheDocument();
+    expect(screen.getByRole("link", {name: /Compare treatments or genotypes/})).toHaveAttribute("href", "/workspace?module=anova");
+    expect(screen.getByRole("link", {name: /Design an experiment/})).toHaveAttribute("href", "/workspace?module=field-layout");
+    expect(screen.getByRole("link", {name: /Learn and practise/})).toHaveAttribute("href", "/learning/weekly");
+    expect(screen.getByText(/these links do not recommend a statistical model/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {name: /New Analysis/}));
+    expect(screen.getByRole("region", {name: "What would you like to investigate?"})).toHaveFocus();
+  });
+
+  it("shows the field study's real plot progress, not account-wide analysis counts", async () => {
+    studiesMock.mockResolvedValue([{id:"s1", title:"Maize trial", crop:"maize", progress:25, total_plots:12, completed_plots:3}]);
+    analysesMock.mockResolvedValue([{id:"a1", analysis_type:"anova", analysis_status:"failure", dataset_name:"maize.csv", traits:["Yield"], created_at:"2027-01-01T00:00:00Z", result_summary:{}, analysis_parameters:{}}]);
+    renderDashboard();
+    expect(await screen.findByRole("img", {name:"25% of field plots completed"})).toBeInTheDocument();
+    expect(screen.getByText("Field-data progress only; analysis history is separate.")).toBeInTheDocument();
+    expect(screen.getByText(/Recent account history \(up to 200 runs\): 1 run/)).toBeInTheDocument();
+    expect(screen.getByText("Failed")).toBeInTheDocument();
+  });
+
   it("shows the entry with no responsive-hiding class (phones and tablets)", async () => {
     window.innerWidth = 375;
     renderDashboard();

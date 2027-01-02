@@ -5,7 +5,7 @@
  */
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import preview from "./fixtures/maize_preview.json";
 import resultIndep from "./fixtures/maize_result_indep.json";
 import resultDefault from "./fixtures/maize_result_default.json";
@@ -32,6 +32,8 @@ vi.mock("@/integrations/supabase/client", () => ({
   } },
 }));
 vi.mock("@/lib/geneticsUploadApi", () => ({ fileToBase64: vi.fn(async () => "QkFTRTY0") }));
+
+afterEach(() => vi.unstubAllGlobals());
 
 const R_INDEP = resultIndep as unknown as DescriptiveResult;
 const R_DEFAULT = resultDefault as unknown as DescriptiveResult;
@@ -65,6 +67,35 @@ describe("feature flag", () => {
 });
 
 describe("workspace", () => {
+  it("loads the exact public Episode 01 dataset only on request and keeps independence unconfirmed", async () => {
+    // Mock only the transport; this test checks source and mapping, not numerical results.
+    const weeklyPreview = {
+      ...preview, n_rows: 12, n_columns: 4, preview_rows: [],
+      columns: [
+        { ...preview.columns[0], index: 0, name: "Plot" },
+        { ...preview.columns[0], index: 1, name: "Genotype" },
+        { ...preview.columns[0], index: 2, name: "Replication" },
+        { ...preview.columns.find(c => c.name === "GrainYield_t_ha")!, index: 3, name: "GrainYield_t_ha" },
+      ],
+    };
+    const mockFetch = vi.fn().mockResolvedValue({ ok: true, arrayBuffer: async () => new Uint8Array([80, 108, 111, 116]).buffer });
+    vi.stubGlobal("fetch", mockFetch);
+    request.mockResolvedValueOnce(weeklyPreview);
+    render(<MemoryRouter><DescriptiveStatisticsWorkspace /></MemoryRouter>);
+    expect(mockFetch).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Load Episode 01 sample" }));
+    await screen.findByText("12 data rows × 4 columns", { exact: false });
+    expect(mockFetch).toHaveBeenCalledWith("/learning/datasets/episode-01/VivaSense_Weekly_01_Maize_Yield.csv");
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText("Type of Plot")).toHaveValue("ignore");
+    expect(screen.getByLabelText("Type of Replication")).toHaveValue("ignore");
+    expect(screen.getByLabelText("Type of Genotype")).toHaveValue("categorical");
+    expect(screen.getByLabelText("Group numeric summaries by Genotype")).toBeChecked();
+    expect(screen.getByLabelText("Type of GrainYield_t_ha")).toHaveValue("numeric");
+    expect(screen.getByLabelText("Unit of GrainYield_t_ha")).toHaveValue("t/ha");
+    expect(screen.getByTestId("descriptive-independent")).not.toBeChecked();
+  });
+
   it("previews, lets the user confirm types and sends the confirmed specification", async () => {
     await uploadAndConfigure();
     expect(screen.getByTestId("descriptive-preview-dims")).toHaveTextContent("23 data rows × 9 columns");

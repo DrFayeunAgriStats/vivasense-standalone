@@ -9,7 +9,7 @@ import type { AnalysisHistoryRecord } from "@/services/history/historyTypes";
 export type StageStatus = "done" | "current" | "upcoming";
 
 export type WorkspaceAction =
-  | "create-study" | "field-layout" | "data-capture" | "start-analysis" | "advanced" | "dashboard";
+  | "choose-method" | "create-study" | "field-layout" | "data-capture" | "start-analysis" | "advanced" | "dashboard";
 
 export interface WorkflowStage {
   key: string;
@@ -51,21 +51,22 @@ export function deriveWorkspaceState(
   studies: StudyWithProgress[],
   analyses: AnalysisHistoryRecord[],
 ): WorkspaceState {
-  const types = new Set(analyses.map((a) => a.analysis_type));
+  const types = new Set(analyses.filter(a => a.analysis_status === "success").map((a) => a.analysis_type));
   const has = (t: string) => types.has(t);
 
   const hasStudies = studies.length > 0;
-  const hasAnalyses = analyses.length > 0;
+  const hasDatasetEvidence = analyses.some(a => Boolean(a.dataset_name || a.dataset_token));
   const uniqueDatasets = new Set(analyses.map((a) => a.dataset_name).filter(Boolean)).size;
 
   // Which pipeline stages have real evidence of completion.
   const done = new Set<string>();
   if (hasStudies) done.add("study");
-  if (hasAnalyses) done.add("dataset-upload");
-  if (has("anova")) { done.add("descriptive"); done.add("anova"); }
+  if (hasDatasetEvidence) done.add("dataset-upload");
+  if (has("descriptive") || has("descriptive_statistics")) done.add("descriptive");
+  if (has("anova")) done.add("anova");
 
-  // Recommended next action — first unmet step, in pipeline order.
-  const recommended = recommend(hasStudies, hasAnalyses, has);
+  // Optional navigation guidance, never a claim that a study is complete.
+  const recommended = recommend(hasStudies, types.size > 0);
   const currentKey = recommendedStageKey(recommended.action);
 
   const stages: WorkflowStage[] = PIPELINE.map((s) => ({
@@ -84,31 +85,24 @@ export function deriveWorkspaceState(
   };
 }
 
-function recommend(
-  hasStudies: boolean,
-  hasAnalyses: boolean,
-  has: (t: string) => boolean,
-): RecommendedAction {
+function recommend(hasStudies: boolean, hasSuccessfulAnalyses: boolean): RecommendedAction {
   if (!hasStudies) {
-    return { title: "Create your first study", description: "Organize your research before collecting or analyzing data.", cta: "Create Study", action: "create-study" };
+    return { title: "Organize field data (optional)", description: "Create a VivaCollect study if you need to collect plot observations.", cta: "Create Field Study", action: "create-study" };
   }
-  if (!hasAnalyses) {
-    return { title: "Run your first analysis", description: "Upload trial data and start with ANOVA to test treatment effects.", cta: "Start New Analysis", action: "start-analysis" };
+  if (!hasSuccessfulAnalyses) {
+    return { title: "Choose a method", description: "Choose the analysis that fits your research question and design.", cta: "Choose an analysis", action: "choose-method" };
   }
-  if (!has("anova")) {
-    return { title: "Run an ANOVA", description: "Test treatment effects and get mean separation on your trial.", cta: "Open ANOVA", action: "start-analysis" };
-  }
-  return { title: "Review and report", description: "Your analyses look comprehensive — revisit results and export reports.", cta: "View Dashboard", action: "dashboard" };
+  return { title: "Review recorded results", description: "Check available saved results and reports; a history record is not evidence that a study is complete.", cta: "Review history", action: "dashboard" };
 }
-
 function recommendedStageKey(action: WorkspaceAction): string {
   switch (action) {
     case "create-study": return "study";
     case "field-layout": return "field-layout";
     case "data-capture": return "data-collection";
     case "start-analysis": return "anova";
+    case "choose-method": return "";
     case "advanced": return "advanced";
-    case "dashboard": return "report";
+    case "dashboard": return "";
     default: return "";
   }
 }

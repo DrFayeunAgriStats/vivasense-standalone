@@ -31,13 +31,14 @@ export function WorkflowStepper({ stages, stageDates, onNavigate }: Props) {
     <section className="rounded-lg border border-border bg-card p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-          Research Workflow
+          Recorded workspace activity
         </h2>
         <span className="text-[11px] text-muted-foreground">
-          {doneCount} of {stages.length} complete
+          {doneCount} of {stages.length} stages recorded
         </span>
       </div>
 
+      <p className="mb-3 text-xs text-muted-foreground">Account-level history, not completion of a specific study. Field-data steps are optional for existing datasets; unrecorded steps may have happened elsewhere.</p>
       <nav aria-label="Research workflow" className="overflow-x-auto pb-1">
         <ol className="flex min-w-max items-start sm:min-w-0">
           {stages.map((s, i) => {
@@ -50,7 +51,7 @@ export function WorkflowStepper({ stages, stageDates, onNavigate }: Props) {
                   type="button"
                   onClick={() => onNavigate(s.key)}
                   aria-current={isCurrent ? "step" : undefined}
-                  aria-label={`${s.label}${isDone ? " (completed)" : isCurrent ? " (current step)" : ""}`}
+                  aria-label={`${s.label}${isDone ? " (recorded)" : isCurrent ? " (current step)" : ""}`}
                   className="group flex min-w-0 flex-col items-center gap-1 rounded-md px-1 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
                 >
                   {/* Dot */}

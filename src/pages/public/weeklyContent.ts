@@ -10,7 +10,9 @@ export const FIA = "https://www.fieldtoinsightacademy.com.ng";
 export const ARTICLE = "https://fayeun.com.ng/vivasense-weekly/before-anova";
 export const PRACTICAL = FIA + "/vivasense-weekly/before-anova";
 export const EPISODE_TITLE = "Before ANOVA: understand your data first";
-export const publicPaths = new Set(["/", WEEKLY_ARCHIVE, EPISODE_01]);
+export const COMMUNITY_FORM = "https://tally.so/r/VpVWaj";
+export const COMMUNITY_EMAIL = "mailto:support@vivasensestat.com?subject=VivaSense%20Community%20Enquiry";
+export const publicPaths = new Set(["/", "/platform", WEEKLY_ARCHIVE, EPISODE_01, "/validation", "/community", "/research"]);
 
 export function isPublicPage(pathname: string) {
   return publicPaths.has(pathname === "/" ? "/" : pathname.replace(/\/$/, ""));

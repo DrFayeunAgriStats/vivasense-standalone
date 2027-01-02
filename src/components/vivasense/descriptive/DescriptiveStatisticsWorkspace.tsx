@@ -16,6 +16,7 @@ import {
   type DescriptiveResult, type ExportFormat, type FileType, type PreviewChoice, type PreviewResponse, type VariableSummary,
 } from "@/lib/descriptiveStatistics";
 import { DESCRIPTIVE_TOPICS, explainVariable, matchDescriptiveTopic, type HelpAnswer } from "@/lib/descriptiveStatisticsHelp";
+import { PRACTICE_CSV } from "@/pages/public/weeklyContent";
 import { fileToBase64 } from "@/lib/geneticsUploadApi";
 import { BoxplotChart, DensityChart, FrequencyBars, HistogramChart, MeanCIChart, QQChart } from "./DescriptiveCharts";
 import { CrosstabTable, GroupedPercentiles, LevelOrderEditor, type PctView } from "./DescriptiveTables";
@@ -29,6 +30,19 @@ interface ColumnChoice {
 
 const control = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
+// Use the very same public CSV as the lesson (not the larger maize demo).
+// The sample only sets editable presentation choices. It never runs analysis
+// or assumes independence of the plot observations.
+const WEEKLY_SAMPLE = {
+  id: "weekly-01",
+  file: "VivaSense_Weekly_01_Maize_Yield.csv",
+  title: "VivaSense Weekly 01 — maize yield (12 plots)",
+  numeric: [{ name: "GrainYield_t_ha", unit: "t/ha", ratio: true }],
+  grouping: ["Genotype"],
+  categorical: [],
+} as const;
+const WORKSPACE_SAMPLES = [WEEKLY_SAMPLE, ...SAMPLE_DATASETS] as const;
+type WorkspaceSample = (typeof WORKSPACE_SAMPLES)[number];
 const TABS = ["quality", "summary", "grouped", "frequencies", "crosstabs", "graphs", "interpretation", "ask"] as const;
 type Tab = (typeof TABS)[number];
 const TAB_LABEL: Record<Tab, string> = {
@@ -160,7 +174,7 @@ export function DescriptiveStatisticsWorkspace() {
 
   function resetResult() { setResult(null); setRequest(null); setError(null); setAnswer(null); }
 
-  function applyPreview(p: PreviewResponse, sample?: (typeof SAMPLE_DATASETS)[number]) {
+  function applyPreview(p: PreviewResponse, sample?: WorkspaceSample) {
     setPreview(p);
     const next: Record<string, ColumnChoice> = {};
     for (const c of p.columns) {
@@ -179,7 +193,7 @@ export function DescriptiveStatisticsWorkspace() {
     setCrosstabs([]);
   }
 
-  async function loadPreview(base64: string, type: FileType, choice: PreviewChoice, sample?: (typeof SAMPLE_DATASETS)[number]) {
+  async function loadPreview(base64: string, type: FileType, choice: PreviewChoice, sample?: WorkspaceSample) {
     setBusy("preview");
     resetResult();
     setPendingHidden(null);
@@ -211,18 +225,21 @@ export function DescriptiveStatisticsWorkspace() {
   }
 
   async function onSample(id: string) {
-    const sample = SAMPLE_DATASETS.find((s) => s.id === id);
-    if (!sample) return;
+    const sample = WORKSPACE_SAMPLES.find((s) => s.id === id);
+    if (!sample || busy) return;
     setError(null);
+    setBusy("preview");
     try {
-      const res = await fetch(`/samples/descriptive/${sample.file}`);
+      const res = await fetch(sample.id === "weekly-01" ? PRACTICE_CSV : `/samples/descriptive/${sample.file}`);
       if (!res.ok) throw new Error("The sample dataset could not be loaded.");
       const bytes = new Uint8Array(await res.arrayBuffer());
       let bin = "";
       for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      if (sample.id === "weekly-01") { setOptions({ ...defaultOptions, independent_observations_confirmed: false }); setPercentileText(""); }
       setFileName(`${sample.file} (sample)`);
       await loadPreview(btoa(bin), "csv", {}, sample);
     } catch (err) { setError(errorMessage(err)); }
+    finally { setBusy(null); }
   }
 
   function setChoice(name: string, patch: Partial<ColumnChoice>) {
@@ -363,16 +380,23 @@ export function DescriptiveStatisticsWorkspace() {
             <span className="flex h-10 cursor-pointer items-center gap-2 rounded-md border border-dashed border-input px-3 text-muted-foreground hover:bg-muted">
               <Upload className="h-4 w-4" aria-hidden="true" />
               <span className="truncate">{fileName || "Choose a .csv or .xlsx file (max 10 MB)"}</span>
-              <input type="file" accept=".csv,.xlsx" className="sr-only" onChange={onFile} data-testid="descriptive-file" aria-label="Upload CSV or XLSX file" />
+              <input type="file" accept=".csv,.xlsx" className="sr-only" disabled={busy !== null} onChange={onFile} data-testid="descriptive-file" aria-label="Upload CSV or XLSX file" />
             </span>
           </label>
           <label className="flex-1 space-y-1 text-sm">
             <span className="font-medium">or load a sample</span>
-            <select className={control} value="" onChange={(e) => void onSample(e.target.value)} data-testid="descriptive-sample" aria-label="Sample dataset">
+            <select className={control} value="" disabled={busy !== null} onChange={(e) => void onSample(e.target.value)} data-testid="descriptive-sample" aria-label="Sample dataset">
               <option value="">Choose a sample dataset…</option>
-              {SAMPLE_DATASETS.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+              {WORKSPACE_SAMPLES.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
             </select>
           </label>
+        </div>
+        <div className="flex flex-col gap-2 rounded-md border border-primary/20 bg-primary/5 p-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-sm font-medium">Practise with VivaSense Weekly</p>
+            <p className="text-xs text-muted-foreground">Episode 01 · 12 simulated maize plots. Load the lesson dataset, then review your variable choices.</p>
+          </div>
+          <Button type="button" variant="outline" size="sm" disabled={busy !== null} onClick={() => void onSample("weekly-01")} className="shrink-0">Load Episode 01 sample</Button>
         </div>
         {content?.type === "csv" && (
               <label className="block max-w-xs space-y-1 text-sm">
@@ -421,7 +445,7 @@ export function DescriptiveStatisticsWorkspace() {
             {preview.notices.map((n) => (
               <p key={n.code} className="flex gap-2 rounded-md bg-amber-50 p-2 text-xs text-amber-900"><AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />{n.message}</p>
             ))}
-            <div className="relative max-h-64 overflow-auto rounded-md border border-border">
+            <div role="region" aria-label="Dataset preview (scrollable)" tabIndex={0} className="relative max-h-48 overflow-auto rounded-md border border-border focus-visible:ring-2 focus-visible:ring-ring sm:max-h-64">
               <table className="w-full min-w-max text-xs">
                 <caption className="sr-only">First rows of the uploaded data</caption>
                 <thead className="sticky top-0 bg-muted text-left">
