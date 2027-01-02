@@ -5,6 +5,7 @@ const root = "https://www.vivasensestat.com";
 const index = readFileSync("dist/index.html", "utf8");
 const escape = (text) => text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const pages = [
+  { filename: "collaborate.html", path: "/collaborate", title: "Collaborate with VivaSense | VivaSense Stat", description: "Express interest in research, independent scientific validation, agricultural biometrics, teaching and software development with VivaSense." },
   { filename: "platform.html", path: "/platform", title: "Platform | VivaSense Stat", description: "Plan experiments, organise plot data and analyse agricultural research with VivaSense." },
   { filename: "validation.html", path: "/validation", title: "Scientific Validation | VivaSense Stat", description: "Review method-specific benchmarking, release status and the limitations of VivaSense methods." },
   { filename: "community.html", path: "/community", title: "Community | VivaSense Stat", description: "Apply to join the VivaSense learning community and practise agricultural statistics together." },

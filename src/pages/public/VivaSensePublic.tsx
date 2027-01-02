@@ -3,13 +3,14 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import {
   ArrowRight, ArrowUpRight, BarChart3, BookOpen, CalendarDays, CheckCircle2,
   ClipboardList, Download, FlaskConical, GraduationCap, Leaf, Menu, Play,
-  ShieldCheck, Users, X, CirclePlay,
+  ShieldCheck, Users, X, CirclePlay, Handshake, Code2,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import {
   EPISODE_01, EPISODE_THUMBNAIL, EPISODE_TITLE, WEEKLY_ARCHIVE, PRACTICE_CSV,
   YOUTUBE_CHANNEL, YOUTUBE_VIDEO, RELEASE_TIME, episodeReleased, hasAuthCallback,
   PUBLICATION, FIA, ARTICLE, PRACTICAL, COMMUNITY_FORM, COMMUNITY_EMAIL,
+  COLLABORATE_PATH, COLLABORATION_FORM, COLLABORATION_EMAIL,
 } from "./weeklyContent";
 import "./public.css";
 
@@ -19,6 +20,7 @@ const nav = [
   { label: "Validation", href: "/validation" },
   { label: "Community", href: "/community" },
   { label: "Research", href: "/research" },
+  { label: "Collaborate", href: COLLABORATE_PATH },
 ];
 
 function useReleaseStatus() {
@@ -74,7 +76,7 @@ function PublicShell({ children, title }: { children: ReactNode; title?: string 
       <footer className="vsp-footer">
         <div className="vsp-container vsp-footer-grid">
           <div><Link to="/" aria-label="VivaSense home"><Logo theme="white" className="vsp-footer-logo" /></Link><p>Statistical analysis and practical learning for agricultural research.</p></div>
-          <div><h3>Explore</h3><Link to="/platform">Platform</Link><Link to={WEEKLY_ARCHIVE}>VivaSense Weekly</Link><Link to="/validation">Scientific validation</Link><Link to="/community">Community</Link><Link to="/research">Research</Link></div>
+          <div><h3>Explore</h3><Link to="/platform">Platform</Link><Link to={WEEKLY_ARCHIVE}>VivaSense Weekly</Link><Link to="/validation">Scientific validation</Link><Link to="/community">Community</Link><Link to="/research">Research</Link><Link to={COLLABORATE_PATH}>Collaborate</Link></div>
           <div><h3>Connect</h3><a href={COMMUNITY_EMAIL}>support@vivasensestat.com</a><a href={YOUTUBE_CHANNEL}>VivaSense on YouTube <ArrowUpRight size={14} aria-hidden="true" /></a><a href={FIA}>Field to Insight Academy <ArrowUpRight size={14} aria-hidden="true" /></a><a href="https://fayeun.com.ng">Dr. Lawrence Stephen Fayeun <ArrowUpRight size={14} aria-hidden="true" /></a></div>
         </div>
         <div className="vsp-container vsp-footer-bottom">VivaSense Stat · Developed by Field to Insight Academy. Academic affiliation of project lead: FUTA. Not an official university platform.</div>
@@ -173,6 +175,7 @@ export function VivaSenseHome() {
           <Link to="/validation"><ShieldCheck size={25} aria-hidden="true"/><span><strong>Validation</strong><small>Evidence &amp; limitations</small></span><ArrowRight size={17} aria-hidden="true"/></Link>
           <Link to="/community"><Users size={25} aria-hidden="true"/><span><strong>Community</strong><small>Learn together</small></span><ArrowRight size={17} aria-hidden="true"/></Link>
           <Link to="/research"><FlaskConical size={25} aria-hidden="true"/><span><strong>Research</strong><small>Publications &amp; team</small></span><ArrowRight size={17} aria-hidden="true"/></Link>
+          <Link to={COLLABORATE_PATH}><Handshake size={25} aria-hidden="true"/><span><strong>Collaborate</strong><small>Research partnerships</small></span><ArrowRight size={17} aria-hidden="true"/></Link>
         </div>
         <Link className="vsp-latest-lesson" to={EPISODE_01}>
           <img src={EPISODE_THUMBNAIL} alt="" width={1280} height={720} loading="lazy"/>
@@ -239,6 +242,7 @@ export function VivaSenseCommunity() {
           <article><Users size={24} aria-hidden="true"/><div><h3>Be an ambassador</h3><p>Share useful VivaSense resources responsibly, including with your professional network and WhatsApp status.</p></div></article>
         </div>
         <TextLink to={WEEKLY_ARCHIVE}>Start with VivaSense Weekly</TextLink>
+        <p className="vsp-small vsp-collaborate-community-note">Interested in scientific or technical partnership instead? <TextLink to={COLLABORATE_PATH}>Explore research collaborations</TextLink></p>
       </div>
       <aside className="vsp-resource-card vsp-join-card">
         <h2>How to join</h2>
@@ -264,6 +268,67 @@ export function VivaSenseResearch() {
         <article><ClipboardList size={27} aria-hidden="true"/><h3>Conference proceedings</h3><p>Access the published proceedings on Zenodo.</p><TextLink to="https://zenodo.org/records/25391075">View proceedings</TextLink></article>
         <article><ShieldCheck size={27} aria-hidden="true"/><h3>Scientific validation</h3><p>Review release status and interpretation limitations.</p><TextLink to="/validation">Review validation</TextLink></article>
       </div>
+      <div className="vsp-collaborate-crosslink"><div><h3>Help advance VivaSense research</h3><p>Propose a validation, methodological or teaching project.</p></div><Link to={COLLABORATE_PATH} className="vsp-button vsp-button-outline">Collaborate with VivaSense <ArrowRight size={17} aria-hidden="true"/></Link></div>
+    </section>
+  </PublicShell>;
+}
+
+const collaborationAreas = [
+  { title: "Biometrics & quantitative genetics", icon: FlaskConical, description: "Review methodological scope, assumptions, interpretation and the suitability of methods for agricultural experiments." },
+  { title: "Validation & reproducibility", icon: ShieldCheck, description: "Design independent benchmarks, compare against established methods and document discrepancies and limitations." },
+  { title: "Applied agricultural research", icon: BarChart3, description: "Propose representative use cases and research datasets that can be shared with appropriate permission." },
+  { title: "Teaching & capacity building", icon: GraduationCap, description: "Develop practical exercises, teaching resources and structured learning activities for agricultural statistics." },
+  { title: "Software engineering", icon: Code2, description: "Improve accessibility, documentation, testing and reliability through scoped technical contributions." },
+  { title: "Postgraduate research", icon: BookOpen, description: "Propose supervised methodological, validation or reproducibility studies with a clear research question." },
+];
+
+export function VivaSenseCollaborate() {
+  return <PublicShell title="Collaborate with VivaSense | VivaSense Stat">
+    <PageHero title="Collaborate with VivaSense" description="Help develop a trustworthy agricultural and biological statistics platform through scientific validation, methodological research, practical teaching and responsible software development.">
+      <a href={COLLABORATION_FORM} className="vsp-button vsp-button-primary">Submit expression of interest <ArrowUpRight size={17} aria-hidden="true"/></a>
+    </PageHero>
+    <section className="vsp-container vsp-section vsp-collaboration-intro">
+      <div>
+        <h2 className="vsp-heading">A call for research and development partners</h2>
+        <p>VivaSense is an agricultural statistics platform developed by Field to Insight Academy. We invite agricultural scientists, biometricians, statisticians, quantitative geneticists, educators, postgraduate researchers and software developers, in Africa and internationally, to contribute their expertise.</p>
+        <p>Our priority is to strengthen scientific evidence and reproducibility. We welcome critical, independent evaluation, including findings that identify limitations or disagree with current results.</p>
+        <TextLink to="/validation">Review our scientific validation approach</TextLink>
+      </div>
+      <aside className="vsp-collaboration-priority">
+        <ShieldCheck size={28} aria-hidden="true"/>
+        <h3>Evidence before claims</h3>
+        <p>Propose a defined contribution with a clear question, documented methodology and reproducible deliverables. Independent verification and review inform release readiness; collaboration does not itself certify a method.</p>
+      </aside>
+    </section>
+    <section className="vsp-container vsp-section vsp-collaboration-areas" aria-labelledby="collaboration-areas">
+      <h2 id="collaboration-areas" className="vsp-heading">Where you can contribute</h2>
+      <div className="vsp-collaboration-grid">
+        {collaborationAreas.map(({title, icon: Icon, description}) => <article key={title}><Icon size={26} aria-hidden="true"/><div><h3>{title}</h3><p>{description}</p></div></article>)}
+      </div>
+    </section>
+    <section className="vsp-collaboration-join">
+      <div className="vsp-container vsp-section vsp-community-detail">
+        <div>
+          <h2 className="vsp-heading">How collaboration works</h2>
+          <div className="vsp-process">
+            <article><ClipboardList size={24} aria-hidden="true"/><div><h3>Express interest</h3><p>Share your expertise, intended contribution and availability.</p></div></article>
+            <article><Users size={24} aria-hidden="true"/><div><h3>Discuss a defined project</h3><p>Suitable applicants may be contacted to agree scope, responsibilities, deliverables and timelines.</p></div></article>
+            <article><CheckCircle2 size={24} aria-hidden="true"/><div><h3>Contribute and document evidence</h3><p>Work toward agreed outputs with transparent reporting and appropriate recognition of contributions.</p></div></article>
+          </div>
+          <p className="vsp-note"><strong>Collaboration terms:</strong> Authorship, intellectual property, data access, funding and any compensation must be agreed separately. Expressions of interest are not appointments, job offers or promises of funding or authorship.</p>
+        </div>
+        <aside className="vsp-resource-card vsp-join-card">
+          <h2>Express your interest</h2>
+          <p>Tell us what you can contribute. Please do not include confidential datasets, unpublished research files or credentials in the form.</p>
+          <a href={COLLABORATION_FORM} className="vsp-button vsp-button-primary">Complete the application <ArrowUpRight size={17} aria-hidden="true"/></a>
+          <p className="vsp-small">Applications are reviewed by the VivaSense team. Suitable applicants may be contacted by email.</p>
+          <p>Questions? <a className="vsp-email" href={COLLABORATION_EMAIL}>support@vivasensestat.com</a></p>
+          <TextLink to="/community">Looking for the learning community?</TextLink>
+        </aside>
+      </div>
+    </section>
+    <section className="vsp-container vsp-credit vsp-collaboration-credit">
+      <p><strong>Scientific and strategic lead:</strong> Dr. Lawrence Stephen Fayeun · Field to Insight Academy<br/>Academic affiliation: Federal University of Technology, Akure (FUTA). This is a VivaSense initiative, not an official university call.</p>
     </section>
   </PublicShell>;
 }

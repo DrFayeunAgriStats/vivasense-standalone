@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/collaborate", "destination": "/collaborate.html" },
     { "source": "/platform", "destination": "/platform.html" },
     { "source": "/validation", "destination": "/validation.html" },
     { "source": "/community", "destination": "/community.html" },
