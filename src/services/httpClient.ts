@@ -1,4 +1,36 @@
 import { activityModule, recordActivity } from "./activityService";
+import { API_BASE } from "./apiConfig";
+
+/**
+ * SEC-01 — every request to the VivaSense API carries the signed-in user's session token.
+ *
+ * The auth context registers a provider (the current Supabase access token) and a refresher. A request to
+ * API_BASE that does not already set Authorization gets `Bearer <token>`; if the API answers 401 the session is
+ * refreshed once and the request repeated. Requests to any other origin are never given the token. With no
+ * signed-in user the request is sent as before (the server's observe mode serves it anonymously).
+ */
+type TokenProvider = () => Promise<string | null>;
+let tokenProvider: TokenProvider | null = null;
+let tokenRefresher: TokenProvider | null = null;
+
+export function setApiSessionProvider(provider: TokenProvider | null, refresher: TokenProvider | null = null): void {
+  tokenProvider = provider;
+  tokenRefresher = refresher;
+}
+
+function isApiUrl(url: string): boolean {
+  const base = API_BASE.replace(/\/+$/, "");
+  return url === base || url.startsWith(`${base}/`);
+}
+
+async function safeToken(fn: TokenProvider | null): Promise<string | null> {
+  if (!fn) return null;
+  try {
+    return (await fn()) || null;
+  } catch {
+    return null;
+  }
+}
 
 export interface ResilientRequestOptions extends RequestInit {
   timeoutMs?: number;
@@ -42,6 +74,13 @@ export async function requestWithResilience(
   } = options;
 
   const method = (init.method ?? "GET").toUpperCase();
+  const headers = new Headers(init.headers);
+  const attachSession = isApiUrl(url) && !headers.has("Authorization");
+  if (attachSession) {
+    const token = await safeToken(tokenProvider);
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+  }
+  let refreshed = false;
   const maxRetries = retries ?? (isIdempotentMethod(method) ? 1 : 0);
 
   const module = activityModule(url);
@@ -59,11 +98,21 @@ export async function requestWithResilience(
     try {
       const response = await fetch(url, {
         ...init,
+        headers,
         method,
         signal: controller.signal,
       });
 
       clearTimeout(timeoutId);
+
+      if (response.status === 401 && attachSession && !refreshed && headers.has("Authorization")) {
+        refreshed = true;
+        const fresh = await safeToken(tokenRefresher);
+        if (fresh) {
+          headers.set("Authorization", `Bearer ${fresh}`);
+          continue;                       // repeat once with the refreshed session (not counted as a retry)
+        }
+      }
 
       if (!response.ok && retryStatuses.includes(response.status) && attempt < maxRetries) {
         await sleep(delayMs);
