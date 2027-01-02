@@ -12,7 +12,10 @@ export const PRACTICAL = FIA + "/vivasense-weekly/before-anova";
 export const EPISODE_TITLE = "Before ANOVA: understand your data first";
 export const COMMUNITY_FORM = "https://tally.so/r/VpVWaj";
 export const COMMUNITY_EMAIL = "mailto:support@vivasensestat.com?subject=VivaSense%20Community%20Enquiry";
-export const publicPaths = new Set(["/", "/platform", WEEKLY_ARCHIVE, EPISODE_01, "/validation", "/community", "/research"]);
+export const COLLABORATE_PATH = "/collaborate";
+export const COLLABORATION_FORM = "https://tally.so/r/zEZ85M";
+export const COLLABORATION_EMAIL = "mailto:support@vivasensestat.com?subject=VivaSense%20Collaboration%20Enquiry";
+export const publicPaths = new Set(["/", "/platform", WEEKLY_ARCHIVE, EPISODE_01, "/validation", "/community", "/research", COLLABORATE_PATH]);
 
 export function isPublicPage(pathname: string) {
   return publicPaths.has(pathname === "/" ? "/" : pathname.replace(/\/$/, ""));
